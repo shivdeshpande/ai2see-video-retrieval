@@ -1,6 +1,142 @@
-# Notes — Checkpoint 1: find the moment
+# Notes
 
-## Result
+Newest checkpoint first. Checkpoint 1's notes are kept unchanged below.
+
+## Checkpoint 2: search for details
+
+**Change:** a finer grid of 640-px close-up views per frame, fused with the
+scene score. **Result:** 8 → 11 of 13 correct moments (strict labels); 10 → 11
+lenient. **Cost:** 2.2× indexing time, 2.5× index size. The gains are real but
+thin, and one is luck (Q13). Details: `results/cp2/comparison.md`.
+
+### Order of work
+
+1. Froze checkpoint 1 (`c166c9d`) and ran it, unchanged, from a separate
+   checkout on V1–V4 with Q01–Q13 → `results/cp1_baseline/` (answers, stats,
+   manifest, contact sheet, top-4 sheet). 10/13 lenient, 8/13 strict.
+2. Looked at the original footage for the misses and wrote hand labels for
+   Q06–Q13 (`dev/labels.json`, development only).
+3. Examined one miss, Q06, and wrote the explanation and prediction **before
+   changing code**: `results/cp2/PREDICTION.md`.
+4. Built, evaluated and compared variants; chose one; added tests.
+
+### The miss: Q06 and the prediction
+
+*Find a camouflage-pattern backpack resting on a black bench.* The baseline
+answered V2 @ 14 s (parking lot, score −0.022). The backpack is on the back-right
+black bench in **V1** the whole minute (≈ 90 × 110 px of 1920 × 1080). After the
+checkpoint-1 views shrink it to 224 px it is about 13 px (whole frame) or 23 px
+(1080 tile) tall, about one ViT patch, so the camouflage texture that
+identifies it is gone.
+
+Test before building anything: embed crops of V1 around the backpack and
+compare with the query. The score rises steadily with the backpack's size in
+the model input. It first beats the wrong answer reliably at about **38 px**
+(36 px: −0.027 at 30 s; 38.5 px: −0.003 to +0.014; 46 px: +0.04 to +0.05,
+checked at 20, 30 and 40 s).
+
+Prediction (written first): adding close-up views will move Q06 to V1. Q11
+and Q07 may gain. Q13 (an action) will not be fixed. Max-pooling over more
+crops risks regressions on scene-level queries, at about 3× indexing cost.
+
+**Outcome against the prediction:**
+
+| predicted | observed |
+|---|---|
+| Q06 moves to V1 | ✓ with every grid variant (all top 3 in V1 after the change) |
+| Q11 may move to V4 | ✗ still V2: the person is large enough, but "green shoes, high bun" are each a few pixels |
+| Q13 not fixed | ✓ in substance: the chosen 9.5 s frame is mid-rise, but it beats a *seated* frame by 0.001, which is luck |
+| regressions from max-pooling | ✓ and worse than expected: with the 540 grid, Q08 jumped to V4 (a close-up of V4's snack table with cans matched "drink dispensers on a table" better than the real V3 table, because the crop had lost "near the gym bleachers"); Q10 and Q12 also broke |
+| ≈3× cost | 2.2× indexing time (10 views instead of 4, not 12) |
+
+### What was built
+
+- `vidret/views.py`: views are now groups. `grid640` adds about 6 squares of
+  640 px tiling the frame (2 rows × 3 on 1920 × 1080). The backpack becomes
+  about 39 px tall, just over the 38 px threshold. 540 px would give about 46 px
+  but caused the context regressions above, even with fusion (10/8).
+- **Fusion** (`Index.frame_scores`): `score = scene + w · max(local − scene, 0)`,
+  w = 0.5, where scene = best of whole frame / 1080 tiles and local = best
+  close-up. A close-up can add evidence to a frame whose scene already fits,
+  but it can no longer win on its own. This is what removed the Q08
+  regression. An index without grid views scores exactly as in checkpoint 1
+  (checked: identical answers).
+- `--local-weight` flag (0 = ignore close-ups, 1 = plain max), and
+  `--views pad+tiles+grid640` as the new default. The interface is unchanged.
+
+### Before / after
+
+`results/cp2/before_after_top3.jpg` shows, per query, the same top-3 ranked
+evidence frames from the old views (left) and new views (right), re-decoded
+from the MP4s (green = strict window, amber = lenient only, red = wrong).
+
+| | lenient | strict | fixed | broken |
+|---|---|---|---|---|
+| before | 10/13 | 8/13 | | |
+| after | 11/13 | 11/13 | Q06, Q12, Q13 | Q10 (lenient hit at 0.0 s lost) |
+
+**Regressions on the earlier queries (Q01–Q05):** none in the top-1 answers.
+Margins shrank slightly (Q04 0.068 → 0.063, Q05 0.023 → 0.020): the close-up
+bonus adds some noise to every frame. **Q10** ("red top … to the left of the
+entire block of chairs") now picks frames where the person is *among* the
+chairs. Close-ups find "red top + chairs" and ignore "to the left of", a
+spatial relation that one crop cannot check.
+
+### Cost
+
+| | before | after |
+|---|---|---|
+| indexing (4 videos, 240 s video) | 40.9 s | 90.8 s |
+| index size | 3.05 MB | 7.63 MB |
+| peak RAM (RSS) index / search | 1.24 / 1.23 GB | 1.24 / 1.24 GB |
+| warm query | 7.8 ms | 8.1 ms |
+
+Apple M4, MPS. RAM is dominated by the model weights. Query cost barely moves
+(4,800 vs 1,920 dot products).
+
+### Alternative that failed: a higher-resolution model
+
+SigLIP B/16 at **384 px** input with the old 4 views: **8/13 lenient, 7/13
+strict**, worse than the baseline, at 2.7× the encode time (99 s). Q06 stayed
+in V2: at 384 px the backpack is still only about 36 px in a tile. Close-up
+views beat a bigger input, both on accuracy and on cost.
+
+### Caveats
+
+- **Tuned on the test set.** 14 fusion/grid settings and 7 variants were tried
+  on only 13 queries, with hand labels written during development. The neighbours of the chosen setting
+  (w = 0.3 / 0.7) score 10/10, so it is not a single spike, but expect less on
+  unseen queries.
+- **Thin margins.** Q06 +0.001 (strict), Q12 +0.005, Q13 +0.002: one frame's
+  noise away from flipping. Q13 especially should be treated as unsolved.
+- **The 640 grid is at the edge** of the measured recognition size for an
+  object like Q06's backpack. Smaller objects (or a lower-resolution camera)
+  would need the 540 grid or detector-guided crops.
+
+### Tests
+
+- `tests/test_small_objects.py` (the investigated failure). With a synthetic
+  frame and a 90 × 110 px object where the backpack is: the checkpoint-1 views
+  keep it under the measured 38 px (documents the miss), the default views
+  keep it ≥ 38 px, and every pixel of 1920×1080, 1920×1072 and 1280×720
+  frames is covered by some grid view. An end-to-end check (Q06 → V1) runs
+  when a local index exists. It **failed on the checkpoint-1 index and passes
+  on the new one**.
+- `tests/test_query.py` (checkpoint 1's parser tests), still passing.
+
+### Next
+
+Q10/Q11/Q13 need things a single global embedding per crop does not give:
+spatial relations, small attributes and motion. Natural next steps are a person
+detector to crop each person at full resolution (Q11), relative-position checks
+between detected objects (Q10), and comparing a frame with frames 1–2 s later
+for actions such as "getting up" (Q13).
+
+## Checkpoint 1: find the moment
+
+(Unchanged from the checkpoint-1 submission; numbers refer to V1–V2 only.)
+
+### Result
 
 | id | answer | checked by eye on the contact sheet |
 |---|---|---|
@@ -15,7 +151,7 @@ at the reported timestamp, not taken from the index, so the sheet also checks
 the timestamps. `results/topk_sheet.jpg` shows the 4 best distinct moments per
 query (at least 3 s apart), for inspecting near-misses.
 
-## Pipeline
+### Pipeline
 
 ```
 MP4 ──PyAV decode──► frame every 0.5 s (PTS time) ──► 4 views ──► SigLIP image encoder ──► L2-normalised
@@ -24,7 +160,7 @@ query ──strip "Find/Show"──► split before/after clause ──► SigLI
       ──► frame score = max over its views ──► (optional time constraint) ──► argmax ──► video_id, time_s
 ```
 
-## 1. Sampling strategy and timestamps
+### 1. Sampling strategy and timestamps
 
 **2 frames per second, uniform, using each frame's presentation timestamp.**
 
@@ -50,7 +186,7 @@ query ──strip "Find/Show"──► split before/after clause ──► SigLI
   but the GOP spacing is uncontrolled. Video-native encoders (e.g. X-CLIP,
   VideoCLIP) model motion but return clip-level, not frame-level, answers.
 
-## 2. What the model sees: views
+### 2. What the model sees: views
 
 The stock CLIP/SigLIP preprocessing resizes the short side to 224 and then
 **centre-crops**. On a 1920×1080 frame that keeps the middle 1080×1080 and
@@ -73,7 +209,7 @@ reason the final choice was made per model, not per view. `pad` is kept
 alongside the tiles as a guard for objects that straddle tile borders or fill
 the frame. Cost: 4× the image encodes.
 
-## 3. Model choice
+### 3. Model choice
 
 Candidates, all via OpenCLIP, all scored against hand labels I made by
 watching the storyboards (`dev/labels.json`, development-only, never read by
@@ -108,7 +244,7 @@ Also tried, and not adopted:
   chosen frame within the same event, but total hits were identical with and
   without it across all 48 configurations. Off.
 
-## 4. Index on disk
+### 4. Index on disk
 
 `index/manifest.json` (model, weights ID, library versions, sampling, device,
 timings), `index/items.json` (`video_id`, `time_s` and view per row), and
@@ -117,7 +253,7 @@ these files plus the model. Exact brute-force search is used: 960 × 768
 vectors is ≈ 0.7 M multiply-adds per query. An ANN index (FAISS / HNSW)
 only becomes worthwhile around 10⁶ frames.
 
-## 5. Score
+### 5. Score
 
 `score` is the cosine similarity between the query text embedding and the
 chosen frame's best view, in [−1, 1]. It ranks frames for one query under one
@@ -126,7 +262,7 @@ sigmoid's learned bias is not applied), so 0.09 vs 0.19 means "weaker match",
 not "9 % sure". It is not yet calibrated for a NOT_FOUND threshold. Every query
 here is answerable, so every status is `FOUND`.
 
-## 6. Measurements (final config)
+### 6. Measurements (final config)
 
 | | value |
 |---|---|
@@ -142,7 +278,7 @@ here is answerable, so every status is `FOUND`.
 Source: `results/index_manifest.json` and `results/search_stats.json`. CPU
 numbers from `--device cpu` on the same machine.
 
-## 7. A weak / surprising result: Q05, and a testable explanation
+### 7. A weak / surprising result: Q05, and a testable explanation
 
 > *Show a pedestrian walking left across the foreground after the bus and bicycle are gone.*
 
@@ -187,7 +323,7 @@ direction, so a pedestrian walking right would score the same. A motion check
 (track the person's x-position across neighbouring frames) is the natural next
 step.
 
-## 8. Other things the inspection showed
+### 8. Other things the inspection showed
 
 - **Q04 has the weakest evidence.** Its score is 0.093, and the top 4 moments
   are flat (0.086–0.093), because the pink bench is a small, distant region and
@@ -203,7 +339,7 @@ step.
   which is correct for these questions, but the chosen second (16 s vs 14 s) is
   essentially arbitrary.
 
-## 9. Limitations / next steps
+### 9. Limitations / next steps
 
 - `status` is always `FOUND`. A calibrated threshold (or a per-query
   comparison against a "nothing relevant" baseline) is needed for NOT_FOUND.

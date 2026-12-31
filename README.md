@@ -34,14 +34,16 @@ Input: JSON array of `{"id", "text"}`. Output: one item per input, same order:
 [{"id": "Q02", "status": "FOUND", "video_id": "V2", "time_s": 17.5, "score": 0.1123}]
 ```
 
-**`score`** is the cosine similarity between the query's text embedding and the
-chosen frame's best view embedding (max over views), in [-1, 1]. It only ranks
+**`score`** is built from cosine similarities between the query's text
+embedding and the frame's view embeddings: `scene + 0.5 * max(local - scene, 0)`,
+where `scene` is the best whole-frame / large-tile view and `local` the best
+close-up view (about [-1, 1]). It only ranks
 frames for one query under one model; it is not a probability, and absolute
 values differ by model (SigLIP scores are lower than CLIP's for an equally good
 match).
 
 Optional flags: `index --model/--pretrained/--fps/--views/--device`,
-`search --prompts plain|ensemble --smooth N --report stats.json`. See
+`search --prompts plain|ensemble --smooth N --local-weight W --no-temporal --report stats.json`. See
 `python main.py index -h`.
 
 ## What is in the repo
@@ -50,20 +52,30 @@ Optional flags: `index --model/--pretrained/--fps/--views/--device`,
 |---|---|
 | `main.py` | the two commands |
 | `vidret/sampling.py` | decoding + timestamped frame sampling (PyAV) |
-| `vidret/encoder.py` | OpenCLIP model wrapper, frame views (pad / tiles) |
+| `vidret/encoder.py` | OpenCLIP model wrapper |
+| `vidret/views.py` | frame views: whole frame, large tiles, close-up grid |
 | `vidret/indexer.py` | builds the on-disk index + manifest with timings |
 | `vidret/query.py` | splits before/after clauses off a query |
-| `vidret/searcher.py` | scoring, temporal constraint, answer selection |
+| `vidret/searcher.py` | scene/close-up score fusion, temporal constraint, answer selection |
 | `tools/contact_sheet.py` | contact sheet of answers, or top-k per query |
 | `tools/storyboard.py` | timestamped storyboard used to hand-label dev data |
-| `tools/experiment.py`, `tools/analyze.py` | model / config comparison |
-| `tests/test_query.py` | parser and query-cleaning checks (`python tests/test_query.py`) |
+| `tools/experiment.py`, `tools/analyze.py` | checkpoint-1 model / config comparison |
+| `tools/compare_views.py`, `tools/score_answers.py` | checkpoint-2 variant comparison, before/after sheet, scoring |
+| `tests/test_query.py` | parser and query-cleaning checks |
+| `tests/test_small_objects.py` | checkpoint-2 failure test (small objects must stay visible) |
 | `dev/q05_probe.py` | the Q05 diagnosis in NOTES §7 |
 | `dev/labels.json` | development-only hand labels (never read by `main.py`) |
-| `results/` | answers, contact sheets, experiment tables |
+| `results/` | current answers and sheets; `cp1_baseline/` = frozen checkpoint 1 on all queries; `cp2/` = prediction, comparison, before/after |
 | `NOTES.md` | design choices, measurements, failure analysis |
 | `AGENT_LOG.md` | how the coding agent was directed and checked |
 | `CHANGELOG.md` | changes per checkpoint |
+
+## Tests
+
+```bash
+python tests/test_query.py
+python tests/test_small_objects.py   # last check uses ./index if present
+```
 
 ## Reproduce the submitted results
 
@@ -73,7 +85,17 @@ python main.py search --index index --queries queries.json --out results/answers
 python tools/contact_sheet.py --videos videos --queries queries.json \
     --answers results/answers.json --out results/contact_sheet.jpg
 python tools/contact_sheet.py --videos videos --queries queries.json \
-    --index index --topk 4 --out results/topk_sheet.jpg
+    --index index --topk 3 --out results/topk_sheet.jpg
+```
+
+Checkpoint-1 baseline on all 13 queries (`results/cp1_baseline/`): check out
+commit `c166c9d` in a separate worktree and run the same two commands there.
+Before/after comparison (`results/cp2/before_after_top3.jpg`):
+
+```bash
+python main.py index --videos videos --out index_before --views pad+tiles
+python tools/compare_views.py --queries queries.json before=index_before after=index \
+    --sheet results/cp2/before_after_top3.jpg
 ```
 
 ## Credits

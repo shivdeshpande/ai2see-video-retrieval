@@ -14,7 +14,8 @@ from pathlib import Path
 
 import numpy as np
 
-from .encoder import Encoder, make_views
+from .encoder import Encoder
+from .views import make_views
 from .sampling import probe, sample_frames
 
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".avi", ".m4v", ".webm"}

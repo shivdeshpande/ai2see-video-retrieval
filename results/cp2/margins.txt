@@ -1,0 +1,17 @@
+margin = best frame inside the strict window - best frame anywhere else (after the temporal constraint).
+>0: the right moment ranks first; size = how safely.
+
+id     before    after
+Q01   +0.0574  +0.0574
+Q02   +0.0155  +0.0154
+Q03   +0.0017  +0.0017
+Q04   +0.0680  +0.0631
+Q05   +0.0231  +0.0195
+Q06   -0.0191  +0.0006  fixed
+Q07   +0.1853  +0.1767
+Q08   +0.0270  +0.0223
+Q09   +0.0694  +0.0686
+Q10   -0.0087  -0.0068
+Q11   -0.0183  -0.0191
+Q12   -0.0013  +0.0049  fixed
+Q13   -0.0009  +0.0019  fixed

@@ -18,3 +18,4 @@ __pycache__/
 .DS_Store
 dev/*storyboard*.jpg
 dev/V2_*.jpg
+dev/idx2/

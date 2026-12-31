@@ -1,6 +1,6 @@
 """Image/text encoder wrapper around OpenCLIP (https://github.com/mlfoundations/open_clip).
 
-View modes control what part of each frame the model sees:
+View modes (which crops of a frame are embedded) live in views.py:
   center     - the model's stock preprocess: resize short side, centre crop.
                On a 16:9 frame this throws away ~44% of the width.
   pad        - letterbox the whole frame into a square, so nothing is cut off.
@@ -18,12 +18,7 @@ import open_clip
 import torch
 from PIL import Image
 
-VIEW_MODES = {
-    "center": ["center"],
-    "pad": ["pad"],
-    "pad+tiles": ["pad", "tile0", "tile1", "tile2"],
-    "all": ["center", "pad", "tile0", "tile1", "tile2"],  # for experiments
-}
+from .views import VIEW_MODES, make_views, view_group  # noqa: F401  (re-export)
 
 
 def pick_device(requested: str = "auto") -> str:
@@ -34,37 +29,6 @@ def pick_device(requested: str = "auto") -> str:
     if torch.backends.mps.is_available():
         return "mps"
     return "cpu"
-
-
-def _pad_square(img: Image.Image) -> Image.Image:
-    w, h = img.size
-    side = max(w, h)
-    canvas = Image.new("RGB", (side, side), (0, 0, 0))
-    canvas.paste(img, ((side - w) // 2, (side - h) // 2))
-    return canvas
-
-
-def _tiles(img: Image.Image) -> list[Image.Image]:
-    """Three overlapping squares along the long side (start / middle / end)."""
-    w, h = img.size
-    side = min(w, h)
-    if w >= h:
-        xs = [0, (w - side) // 2, w - side]
-        return [img.crop((x, 0, x + side, side)) for x in xs]
-    ys = [0, (h - side) // 2, h - side]
-    return [img.crop((0, y, side, y + side)) for y in ys]
-
-
-def make_views(img: Image.Image, mode: str) -> list[tuple[str, Image.Image]]:
-    names = VIEW_MODES[mode]
-    out: list[tuple[str, Image.Image]] = []
-    if "center" in names:
-        out.append(("center", img))  # stock preprocess does the centre crop
-    if "pad" in names:
-        out.append(("pad", _pad_square(img)))
-    if any(n.startswith("tile") for n in names):
-        out += [(f"tile{i}", t) for i, t in enumerate(_tiles(img))]
-    return out
 
 
 class Encoder:

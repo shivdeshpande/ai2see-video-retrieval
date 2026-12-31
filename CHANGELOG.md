@@ -1,5 +1,21 @@
 # Changelog
 
+## Checkpoint 2 — search for details
+
+- Added V3, V4 and queries Q06–Q13; `queries.json` now holds all 13.
+- Frozen checkpoint-1 results on all 13 queries: `results/cp1_baseline/`.
+- New view group `grid640` (close-up squares) and `vidret/views.py`, which
+  holds view logic without a torch import. Default views:
+  `pad+tiles+grid640`.
+- Scene/close-up score fusion (`--local-weight`, default 0.5); indexes without
+  grid views score exactly as before.
+- Tests: `tests/test_small_objects.py` (Q06 failure). Tools:
+  `tools/compare_views.py` (variants + before/after sheet),
+  `tools/score_answers.py`.
+- Results: `results/answers.json` (13 queries), `results/cp2/` (prediction,
+  comparison, margins, before/after sheet, variant answers).
+- Hand labels for Q06–Q13 in `dev/labels.json`.
+
 ## Checkpoint 1 — find the moment
 
 - `main.py index` / `main.py search` with the required interface.

@@ -67,5 +67,123 @@
     60
    ]
   ]
+ },
+ "Q06": {
+  "video_id": "V1",
+  "windows": [
+   [
+    0,
+    60
+   ]
+  ],
+  "strict": [
+   [
+    16,
+    46
+   ],
+   [
+    50,
+    56
+   ]
+  ],
+  "comment": "camouflage backpack on black bench, back right (~1490,345 px). Always there; strict = not blocked by passers-by"
+ },
+ "Q07": {
+  "video_id": "V2",
+  "windows": [
+   [
+    0,
+    60
+   ]
+  ],
+  "comment": "red hydrant on grass, left edge (~135,515 px), ~20x40 px; never occluded"
+ },
+ "Q08": {
+  "video_id": "V3",
+  "windows": [
+   [
+    0,
+    60
+   ]
+  ],
+  "comment": "silver drink dispensers on folding table left, beside the red bleachers; always visible"
+ },
+ "Q09": {
+  "video_id": "V4",
+  "windows": [
+   [
+    0,
+    60
+   ]
+  ],
+  "comment": "orange snack packets on folding table, lockers on right; always visible"
+ },
+ "Q10": {
+  "video_id": "V3",
+  "windows": [
+   [
+    0,
+    12.5
+   ]
+  ],
+  "strict": [
+   [
+    2,
+    12
+   ]
+  ],
+  "comment": "red-top person left of all chairs 0-12.5s, then walks in among them; strict = standing, not walking in"
+ },
+ "Q11": {
+  "video_id": "V4",
+  "windows": [
+   [
+    26,
+    34.5
+   ]
+  ],
+  "strict": [
+   [
+    27.5,
+    34
+   ]
+  ],
+  "comment": "high bun, black jacket, green shoes; bends over a black bag on the floor ~26-34s"
+ },
+ "Q12": {
+  "video_id": "V3",
+  "windows": [
+   [
+    43,
+    54.5
+   ]
+  ],
+  "strict": [
+   [
+    43,
+    46.5
+   ],
+   [
+    53.5,
+    54.5
+   ]
+  ],
+  "comment": "light-blue denim jacket at the drinks table 43-55s; actually reaching 43-46.5 and ~54"
+ },
+ "Q13": {
+  "video_id": "V4",
+  "windows": [
+   [
+    8.5,
+    11
+   ]
+  ],
+  "strict": [
+   [
+    9,
+    10.5
+   ]
+  ],
+  "comment": "blue-shirt woman seated behind snack table until ~8.5s, rises 9-10.5s, standing by 11s"
  }
 }

@@ -12,7 +12,7 @@
     "fps": 2.0,
     "timestamps": "PTS seconds from first frame"
   },
-  "views": "pad+tiles",
+  "views": "pad+tiles+grid640",
   "device": "mps",
   "host": "Darwin arm64 py3.12.16",
   "videos": [
@@ -33,17 +33,35 @@
       "duration_s": 60.0,
       "avg_fps": 30.0,
       "start_pts_s": 0.0
+    },
+    {
+      "video_id": "V3",
+      "path": "videos/V3.mp4",
+      "width": 1920,
+      "height": 1080,
+      "duration_s": 60.0,
+      "avg_fps": 30.0,
+      "start_pts_s": 0.0
+    },
+    {
+      "video_id": "V4",
+      "path": "videos/V4.mp4",
+      "width": 1920,
+      "height": 1072,
+      "duration_s": 60.0,
+      "avg_fps": 30.0,
+      "start_pts_s": 0.0
     }
   ],
   "stats": {
-    "frames_processed": 240,
-    "embeddings": 960,
+    "frames_processed": 480,
+    "embeddings": 4800,
     "dim": 768,
-    "model_load_s": 4.69,
-    "decode_and_views_s": 2.2,
-    "encode_s": 17.69,
-    "indexing_time_s": 19.94,
-    "video_seconds": 120.0,
-    "index_bytes": 1524928
+    "model_load_s": 3.62,
+    "decode_and_views_s": 4.7,
+    "encode_s": 86.03,
+    "indexing_time_s": 90.82,
+    "video_seconds": 240.0,
+    "index_bytes": 7634208
   }
 }

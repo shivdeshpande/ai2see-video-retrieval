@@ -1,9 +1,12 @@
 """Query an index built by indexer.py.
 
 Ranking score (the `score` field in answers.json):
-  cosine similarity between the L2-normalised query text embedding and the
-  frame's best view embedding (max over views), in [-1, 1]. It only ranks
-  frames for one query with one model; it is not a probability and is not
+  built from cosine similarities between the L2-normalised query text embedding
+  and the frame's view embeddings:  scene + w * max(local - scene, 0), where
+  scene = best whole-frame / large-tile view, local = best close-up grid view,
+  w = --local-weight (0.5). Without grid views it is simply the best view's
+  cosine similarity (checkpoint 1). Range about [-1, 1]. It only ranks frames
+  for one query with one model; it is not a probability and is not
   comparable across models.
 """
 from __future__ import annotations
@@ -16,6 +19,7 @@ from pathlib import Path
 import numpy as np
 
 from .encoder import Encoder
+from .views import view_group
 from .query import ParsedQuery, parse
 
 _LEAD = re.compile(
@@ -44,7 +48,8 @@ class Index:
         self.items = json.loads((self.dir / "items.json").read_text())
         self.emb = np.load(self.dir / "embeddings.npy").astype(np.float32)
         if views is not None:  # experiments: score with a subset of the stored views
-            keep = [i for i, it in enumerate(self.items) if it["view"] in views]
+            keep = [i for i, it in enumerate(self.items)
+                    if it["view"] in views or view_group(it["view"]) in views]
             self.items = [self.items[i] for i in keep]
             self.emb = self.emb[keep]
         # group embedding rows into frames (video_id, time_s)
@@ -58,19 +63,40 @@ class Index:
         for i, (v, _) in enumerate(uniq):
             self.video_frames.setdefault(v, []).append(i)
         self.video_frames = {v: np.array(ix) for v, ix in self.video_frames.items()}
+        # scene-level views (whole frame, big tiles) vs close-up grid views
+        self.is_local = np.array([view_group(it["view"]).startswith("grid")
+                                  for it in self.items], dtype=bool)
+        self.local_weight = 0.5
+
+    def _max_per_frame(self, row: np.ndarray, mask: np.ndarray) -> np.ndarray:
+        out = np.full(len(self.frames), -np.inf, dtype=np.float32)
+        np.maximum.at(out, self.row_frame[mask], row[mask])
+        return out
 
     def frame_scores(self, q: np.ndarray) -> np.ndarray:
+        """Per-frame score for a query vector.
+
+        scene = best scene-level view (pad / tiles), local = best close-up grid
+        view. score = scene + w * max(local - scene, 0): close-ups can only add
+        evidence, at weight w, on top of a frame whose whole scene already fits.
+        Plain max-pooling over close-ups (w = 1) let a tight crop of the wrong
+        scene win (Q08 -> V4's snack table, results/cp2). Indexes without grid
+        views score exactly as in checkpoint 1 (max over views).
+        """
         row = self.emb @ q
-        out = np.full(len(self.frames), -np.inf, dtype=np.float32)
-        np.maximum.at(out, self.row_frame, row)
-        return out
+        if not self.is_local.any() or self.is_local.all():
+            return self._max_per_frame(row, np.ones(len(row), dtype=bool))
+        scene = self._max_per_frame(row, ~self.is_local)
+        local = self._max_per_frame(row, self.is_local)
+        return scene + self.local_weight * np.maximum(local - scene, 0.0)
 
 
 class Searcher:
     def __init__(self, index_dir: Path, device: str = "auto",
                  prompts: str = "plain", smooth: int = 0, views: list[str] | None = None,
-                 temporal: bool = True):
+                 temporal: bool = True, local_weight: float = 0.5):
         self.index = Index(index_dir, views)
+        self.index.local_weight = local_weight
         m = self.index.manifest["model"]
         self.enc = Encoder(m["name"], m["pretrained"], device)
         self.prompts = PROMPT_SETS[prompts]
@@ -176,5 +202,6 @@ class Searcher:
                  "warm_query_ms_mean": round(1000 * float(np.mean(warm)), 2) if warm else None,
                  "warm_query_ms_max": round(1000 * float(np.max(warm)), 2) if warm else None,
                  "device": self.enc.device, "prompts": self.prompts, "smooth": self.smooth,
-                 "temporal": self.temporal, "queries": len(queries)}
+                 "temporal": self.temporal, "local_weight": self.index.local_weight,
+                 "queries": len(queries)}
         return answers, stats

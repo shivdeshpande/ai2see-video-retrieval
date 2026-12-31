@@ -35,6 +35,32 @@ chat transcripts are not included.
 | 7 | Parser review: bare "after/before X" would fire on "standing before a door" | Wrote `tests/test_query.py` with spatial and descriptive negatives | Bare after/before now requires an event verb; tests pass |
 | 8 | Output `id` was always cast to a string | Ran a query file with an integer id | IDs are now echoed exactly as given |
 
+## Checkpoint 2
+
+- **Instruction:** "Run the frozen baseline on the new queries before editing
+  any code, examine one miss in the original footage, predict the effect of
+  one change, then build and evaluate it."
+- **Check:** the frozen commit `c166c9d` was run from a separate git worktree
+  (not the working copy), so the baseline could not pick up any edits. For the
+  Q06 miss, crops of the original frame around the backpack were embedded at
+  six sizes to test "too small to see" *before* any code changed. The score
+  rose steadily with size. The prediction was written to
+  `results/cp2/PREDICTION.md` before the change was built.
+- **Decision:** add close-up views. Then, because plain max-pooling over
+  close-ups broke Q08 (a crop of the wrong scene won), fuse close-ups with the
+  scene score instead of letting them win on their own.
+
+| # | What looked off | Check run | Decision |
+|---|---|---|---|
+| 9 | New code might not reproduce the baseline | Ran the new code with checkpoint-1 views on all 4 videos and diffed against the frozen answers | Identical, so before/after compare only the change |
+| 10 | 540 grid fixed Q06 but dropped to 8/13 | Looked at the new Q08 answer: a close-up of V4's snack table with cans | Diagnosed lost scene context; tried fusion rules (`dev/fusion_probe.py`) |
+| 11 | Best fusion setting looked too good (11/11) | Checked its neighbours (w = 0.3 / 0.7 → 10/10) and per-query margins | Kept it, but documented thin margins and the tuning-on-test-set risk |
+| 12 | Q13 counted as "fixed" | Read the before/after sheet: the #2/#3 frames are seated, 0.001 behind | Reported as luck, not a fix (matches the prediction) |
+| 13 | Test threshold (40 px) was failing the chosen 640 grid (38.9 px) | Re-measured the recognition size at 7 crop sizes × 3 times | Threshold set from data (~38 px) instead of bending the test; 640 grid noted as "at the edge" |
+| 14 | Prediction table assumed a 100 px backpack | Measured the box: 110 px | Added an erratum to PREDICTION.md rather than editing it after the fact |
+| 15 | Shell mangled `$I:grid540` (a zsh modifier) | Error showed path `B16_allid540` | Quoted as `${I}`; not a code bug |
+| 16 | Higher-resolution model looked like the obvious fix | Indexed SigLIP B/16-384 and scored it | Worse (8/7) and slower; recorded as a negative result |
+
 ## Infrastructure decisions
 
 - A remote A100 server was tried for speed. The Mac-to-server link was about

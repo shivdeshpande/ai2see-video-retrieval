@@ -11,13 +11,16 @@ import json
 import sys
 from pathlib import Path
 
+from vidret.views import VIEW_MODES
+
 # Defaults chosen from the experiments in NOTES.md.
 DEFAULT_MODEL = "ViT-B-16-SigLIP"
 DEFAULT_PRETRAINED = "webli"
 DEFAULT_FPS = 2.0
-DEFAULT_VIEWS = "pad+tiles"
+DEFAULT_VIEWS = "pad+tiles+grid640"
 DEFAULT_PROMPTS = "plain"
 DEFAULT_SMOOTH = 0
+DEFAULT_LOCAL_WEIGHT = 0.5
 
 
 def cmd_index(a):
@@ -31,7 +34,7 @@ def cmd_search(a):
     from vidret.searcher import Searcher
     queries = json.loads(Path(a.queries).read_text())
     s = Searcher(Path(a.index), a.device, a.prompts, a.smooth,
-                 temporal=not a.no_temporal)
+                 temporal=not a.no_temporal, local_weight=a.local_weight)
     answers, stats = s.search(queries)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(answers, indent=2))
@@ -51,7 +54,7 @@ def main(argv=None):
     pi.add_argument("--model", default=DEFAULT_MODEL)
     pi.add_argument("--pretrained", default=DEFAULT_PRETRAINED)
     pi.add_argument("--fps", type=float, default=DEFAULT_FPS)
-    pi.add_argument("--views", default=DEFAULT_VIEWS, choices=["center", "pad", "pad+tiles", "all"])
+    pi.add_argument("--views", default=DEFAULT_VIEWS, choices=list(VIEW_MODES))
     pi.add_argument("--batch-size", type=int, default=32)
     pi.add_argument("--device", default="auto")
     pi.set_defaults(func=cmd_index)
@@ -65,6 +68,9 @@ def main(argv=None):
                     help="temporal smoothing half-window, in sampled frames")
     ps.add_argument("--no-temporal", action="store_true",
                     help="embed the whole query; ignore before/after clauses")
+    ps.add_argument("--local-weight", type=float, default=DEFAULT_LOCAL_WEIGHT,
+                    help="weight of close-up grid evidence on top of the scene score "
+                         "(0 = ignore grid views, 1 = plain max over all views)")
     ps.add_argument("--device", default="auto")
     ps.add_argument("--report", help="optional path for latency stats JSON")
     ps.set_defaults(func=cmd_search)

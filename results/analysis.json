@@ -1,0 +1,842 @@
+[
+ {
+  "model": "ViT-B-16-SigLIP:webli",
+  "views": "center",
+  "prompts": "plain",
+  "strict_hits": 4,
+  "loc_margin": 0.0171,
+  "vid_margin": 0.1186,
+  "answers": {
+   "Q01": {
+    "t": 11.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 17.5,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 34.0,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 14.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 51.5,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-B-16-SigLIP:webli",
+  "views": "center",
+  "prompts": "ensemble",
+  "strict_hits": 4,
+  "loc_margin": 0.0147,
+  "vid_margin": 0.1126,
+  "answers": {
+   "Q01": {
+    "t": 13.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 17.5,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 33.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 13.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 51.5,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-B-16-SigLIP:webli",
+  "views": "pad",
+  "prompts": "plain",
+  "strict_hits": 4,
+  "loc_margin": 0.0098,
+  "vid_margin": 0.1047,
+  "answers": {
+   "Q01": {
+    "t": 9.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 17.5,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 32.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 24.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 49.5,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-B-16-SigLIP:webli",
+  "views": "pad",
+  "prompts": "ensemble",
+  "strict_hits": 3,
+  "loc_margin": 0.0092,
+  "vid_margin": 0.0999,
+  "answers": {
+   "Q01": {
+    "t": 9.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 20.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q03": {
+    "t": 32.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 36.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 49.5,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-B-16-SigLIP:webli",
+  "views": "tiles",
+  "prompts": "plain",
+  "strict_hits": 5,
+  "loc_margin": 0.0134,
+  "vid_margin": 0.125,
+  "answers": {
+   "Q01": {
+    "t": 16.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 17.5,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 35.5,
+    "v": "V2",
+    "ok": true
+   },
+   "Q04": {
+    "t": 14.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 56.5,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-B-16-SigLIP:webli",
+  "views": "tiles",
+  "prompts": "ensemble",
+  "strict_hits": 4,
+  "loc_margin": 0.0195,
+  "vid_margin": 0.1155,
+  "answers": {
+   "Q01": {
+    "t": 16.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 17.5,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 32.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 14.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 56.5,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-B-16-SigLIP:webli",
+  "views": "pad+tiles",
+  "prompts": "plain",
+  "strict_hits": 5,
+  "loc_margin": 0.0134,
+  "vid_margin": 0.1221,
+  "answers": {
+   "Q01": {
+    "t": 16.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 17.5,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 35.5,
+    "v": "V2",
+    "ok": true
+   },
+   "Q04": {
+    "t": 14.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 56.5,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-B-16-SigLIP:webli",
+  "views": "pad+tiles",
+  "prompts": "ensemble",
+  "strict_hits": 4,
+  "loc_margin": 0.0195,
+  "vid_margin": 0.1116,
+  "answers": {
+   "Q01": {
+    "t": 9.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 17.5,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 32.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 14.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 56.5,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-B-32:openai",
+  "views": "center",
+  "prompts": "plain",
+  "strict_hits": 5,
+  "loc_margin": 0.0109,
+  "vid_margin": 0.0714,
+  "answers": {
+   "Q01": {
+    "t": 50.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 18.0,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 35.5,
+    "v": "V2",
+    "ok": true
+   },
+   "Q04": {
+    "t": 18.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 52.0,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-B-32:openai",
+  "views": "center",
+  "prompts": "ensemble",
+  "strict_hits": 5,
+  "loc_margin": 0.0083,
+  "vid_margin": 0.0628,
+  "answers": {
+   "Q01": {
+    "t": 48.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 18.0,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 35.5,
+    "v": "V2",
+    "ok": true
+   },
+   "Q04": {
+    "t": 11.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 52.0,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-B-32:openai",
+  "views": "pad",
+  "prompts": "plain",
+  "strict_hits": 4,
+  "loc_margin": 0.01,
+  "vid_margin": 0.0682,
+  "answers": {
+   "Q01": {
+    "t": 25.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 18.5,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 30.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 3.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 49.0,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-B-32:openai",
+  "views": "pad",
+  "prompts": "ensemble",
+  "strict_hits": 4,
+  "loc_margin": 0.0083,
+  "vid_margin": 0.0626,
+  "answers": {
+   "Q01": {
+    "t": 25.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 18.5,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 30.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 3.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 49.0,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-B-32:openai",
+  "views": "tiles",
+  "prompts": "plain",
+  "strict_hits": 4,
+  "loc_margin": 0.0034,
+  "vid_margin": 0.0715,
+  "answers": {
+   "Q01": {
+    "t": 47.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 18.0,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 31.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 27.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 56.0,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-B-32:openai",
+  "views": "tiles",
+  "prompts": "ensemble",
+  "strict_hits": 3,
+  "loc_margin": 0.0051,
+  "vid_margin": 0.0609,
+  "answers": {
+   "Q01": {
+    "t": 48.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 20.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q03": {
+    "t": 31.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 27.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 56.0,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-B-32:openai",
+  "views": "pad+tiles",
+  "prompts": "plain",
+  "strict_hits": 4,
+  "loc_margin": 0.0034,
+  "vid_margin": 0.0715,
+  "answers": {
+   "Q01": {
+    "t": 47.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 18.0,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 31.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 27.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 56.0,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-B-32:openai",
+  "views": "pad+tiles",
+  "prompts": "ensemble",
+  "strict_hits": 3,
+  "loc_margin": 0.0051,
+  "vid_margin": 0.0609,
+  "answers": {
+   "Q01": {
+    "t": 48.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 20.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q03": {
+    "t": 31.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 27.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 56.0,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-L-14:openai",
+  "views": "center",
+  "prompts": "plain",
+  "strict_hits": 4,
+  "loc_margin": 0.0149,
+  "vid_margin": 0.0896,
+  "answers": {
+   "Q01": {
+    "t": 27.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 18.0,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 34.0,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 10.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 51.0,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-L-14:openai",
+  "views": "center",
+  "prompts": "ensemble",
+  "strict_hits": 3,
+  "loc_margin": 0.0137,
+  "vid_margin": 0.087,
+  "answers": {
+   "Q01": {
+    "t": 27.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 20.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q03": {
+    "t": 34.0,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 10.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 51.0,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-L-14:openai",
+  "views": "pad",
+  "prompts": "plain",
+  "strict_hits": 4,
+  "loc_margin": 0.0147,
+  "vid_margin": 0.082,
+  "answers": {
+   "Q01": {
+    "t": 57.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 20.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q03": {
+    "t": 35.5,
+    "v": "V2",
+    "ok": true
+   },
+   "Q04": {
+    "t": 37.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 52.0,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-L-14:openai",
+  "views": "pad",
+  "prompts": "ensemble",
+  "strict_hits": 4,
+  "loc_margin": 0.0138,
+  "vid_margin": 0.0807,
+  "answers": {
+   "Q01": {
+    "t": 39.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 20.5,
+    "v": "V2",
+    "ok": false
+   },
+   "Q03": {
+    "t": 35.5,
+    "v": "V2",
+    "ok": true
+   },
+   "Q04": {
+    "t": 12.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 52.0,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-L-14:openai",
+  "views": "tiles",
+  "prompts": "plain",
+  "strict_hits": 4,
+  "loc_margin": 0.015,
+  "vid_margin": 0.0888,
+  "answers": {
+   "Q01": {
+    "t": 43.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 17.0,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 34.0,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 9.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 51.0,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-L-14:openai",
+  "views": "tiles",
+  "prompts": "ensemble",
+  "strict_hits": 4,
+  "loc_margin": 0.0124,
+  "vid_margin": 0.0847,
+  "answers": {
+   "Q01": {
+    "t": 43.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 18.0,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 34.0,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 9.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 51.0,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-L-14:openai",
+  "views": "pad+tiles",
+  "prompts": "plain",
+  "strict_hits": 4,
+  "loc_margin": 0.0134,
+  "vid_margin": 0.0875,
+  "answers": {
+   "Q01": {
+    "t": 57.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 17.0,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 34.0,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 9.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 51.0,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ },
+ {
+  "model": "ViT-L-14:openai",
+  "views": "pad+tiles",
+  "prompts": "ensemble",
+  "strict_hits": 4,
+  "loc_margin": 0.0123,
+  "vid_margin": 0.0847,
+  "answers": {
+   "Q01": {
+    "t": 43.0,
+    "v": "V1",
+    "ok": true
+   },
+   "Q02": {
+    "t": 18.0,
+    "v": "V2",
+    "ok": true
+   },
+   "Q03": {
+    "t": 34.0,
+    "v": "V2",
+    "ok": false
+   },
+   "Q04": {
+    "t": 9.5,
+    "v": "V1",
+    "ok": true
+   },
+   "Q05": {
+    "t": 51.0,
+    "v": "V2",
+    "ok": true
+   }
+  }
+ }
+]

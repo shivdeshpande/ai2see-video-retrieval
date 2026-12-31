@@ -1,0 +1,34 @@
+[index] ViT-L-14:openai
+ViT-L-14:openai                    center    plain    sm=0 tmp=0 hits=5/5 margin=+0.0554  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    center    plain    sm=0 tmp=1 hits=5/5 margin=+0.0611  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    center    plain    sm=2 tmp=0 hits=5/5 margin=+0.0554  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    center    plain    sm=2 tmp=1 hits=5/5 margin=+0.0611  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    center    ensemble sm=0 tmp=0 hits=5/5 margin=+0.0622  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    center    ensemble sm=0 tmp=1 hits=5/5 margin=+0.0686  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    center    ensemble sm=2 tmp=0 hits=5/5 margin=+0.0622  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    center    ensemble sm=2 tmp=1 hits=5/5 margin=+0.0686  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    pad       plain    sm=0 tmp=0 hits=5/5 margin=+0.0431  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    pad       plain    sm=0 tmp=1 hits=5/5 margin=+0.0461  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    pad       plain    sm=2 tmp=0 hits=5/5 margin=+0.0431  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    pad       plain    sm=2 tmp=1 hits=5/5 margin=+0.0461  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    pad       ensemble sm=0 tmp=0 hits=5/5 margin=+0.0538  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    pad       ensemble sm=0 tmp=1 hits=5/5 margin=+0.0559  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    pad       ensemble sm=2 tmp=0 hits=5/5 margin=+0.0538  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    pad       ensemble sm=2 tmp=1 hits=5/5 margin=+0.0559  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    tiles     plain    sm=0 tmp=0 hits=5/5 margin=+0.0561  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    tiles     plain    sm=0 tmp=1 hits=5/5 margin=+0.0609  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    tiles     plain    sm=2 tmp=0 hits=5/5 margin=+0.0561  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    tiles     plain    sm=2 tmp=1 hits=5/5 margin=+0.0609  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    tiles     ensemble sm=0 tmp=0 hits=5/5 margin=+0.0594  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    tiles     ensemble sm=0 tmp=1 hits=5/5 margin=+0.0638  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    tiles     ensemble sm=2 tmp=0 hits=5/5 margin=+0.0594  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    tiles     ensemble sm=2 tmp=1 hits=5/5 margin=+0.0638  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    pad+tiles plain    sm=0 tmp=0 hits=5/5 margin=+0.0540  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    pad+tiles plain    sm=0 tmp=1 hits=5/5 margin=+0.0587  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    pad+tiles plain    sm=2 tmp=0 hits=5/5 margin=+0.0540  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    pad+tiles plain    sm=2 tmp=1 hits=5/5 margin=+0.0587  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    pad+tiles ensemble sm=0 tmp=0 hits=5/5 margin=+0.0594  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    pad+tiles ensemble sm=0 tmp=1 hits=5/5 margin=+0.0638  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    pad+tiles ensemble sm=2 tmp=0 hits=5/5 margin=+0.0594  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+ViT-L-14:openai                    pad+tiles ensemble sm=2 tmp=1 hits=5/5 margin=+0.0638  Q01:Y Q02:Y Q03:Y Q04:Y Q05:Y
+[index] ViT-SO400M-14-SigLIP-384:webli

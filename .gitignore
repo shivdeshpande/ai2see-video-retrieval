@@ -1,0 +1,20 @@
+# footage and anything derived from it at full size stay local
+videos/
+*.mp4
+*.avi
+*.mov
+*.mkv
+# indexes are rebuilt with `python main.py index`
+index/
+index_*/
+dev/idx/
+# environment / caches / secrets
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.key
+.DS_Store
+dev/*storyboard*.jpg
+dev/V2_*.jpg

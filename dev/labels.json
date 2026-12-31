@@ -1,0 +1,71 @@
+{
+ "_note": "Hand labels written by watching dev/*storyboard*.jpg. Development-only: used by tools/experiment.py and tools/analyze.py to compare configurations. main.py never reads this file. Windows are [start_s, end_s] in which the requested evidence is visible. 'strict' windows are a tighter reading of the question, used by tools/analyze.py.",
+ "Q01": {
+  "video_id": "V1",
+  "windows": [
+   [
+    0,
+    60
+   ]
+  ],
+  "comment": "indoor waiting room with rows of black benches, whole clip"
+ },
+ "Q02": {
+  "video_id": "V2",
+  "windows": [
+   [
+    14,
+    21
+   ]
+  ],
+  "comment": "white coach enters left at ~13s, crosses foreground, exits right ~23s; large and in foreground 14-21s; strict = whole bus in frame, foreground",
+  "strict": [
+   [
+    15,
+    20
+   ]
+  ]
+ },
+ "Q03": {
+  "video_id": "V2",
+  "windows": [
+   [
+    29,
+    38.5
+   ]
+  ],
+  "comment": "cyclist appears left ~28.5s, rides right, passes red SUV / parked cars ~35-38s; strict = actually between parked cars",
+  "strict": [
+   [
+    35,
+    38.5
+   ]
+  ]
+ },
+ "Q04": {
+  "video_id": "V1",
+  "windows": [
+   [
+    0,
+    60
+   ]
+  ],
+  "comment": "pink bench by the back windows, people seated on it for most of the clip"
+ },
+ "Q05": {
+  "video_id": "V2",
+  "windows": [
+   [
+    39.5,
+    60
+   ]
+  ],
+  "comment": "after bus (gone ~23s) and cyclist (gone ~39s), a pedestrian enters right ~39s and walks left across the foreground 47-60s; strict = in the foreground",
+  "strict": [
+   [
+    47,
+    60
+   ]
+  ]
+ }
+}

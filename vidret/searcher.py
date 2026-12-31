@@ -1,0 +1,180 @@
+"""Query an index built by indexer.py.
+
+Ranking score (the `score` field in answers.json):
+  cosine similarity between the L2-normalised query text embedding and the
+  frame's best view embedding (max over views), in [-1, 1]. It only ranks
+  frames for one query with one model; it is not a probability and is not
+  comparable across models.
+"""
+from __future__ import annotations
+
+import json
+import re
+import time
+from pathlib import Path
+
+import numpy as np
+
+from .encoder import Encoder
+from .query import ParsedQuery, parse
+
+_LEAD = re.compile(
+    r"^\s*(please\s+)?(find|show( me)?|locate|search( for)?|look for|retrieve|"
+    r"get|give me|return|where is|where are|identify|spot)\s+", re.I)
+
+PROMPT_SETS = {
+    "plain": ["{}"],
+    "ensemble": ["{}", "a photo of {}", "a surveillance camera image of {}",
+                 "a CCTV frame showing {}"],
+}
+
+
+def clean_query(text: str) -> str:
+    """Drop the instruction verb ("Find", "Show ...") so the text reads like a
+    caption, which is the kind of text these models were trained on."""
+    q = _LEAD.sub("", text.strip())
+    q = q.rstrip(" .?!")
+    return q or text.strip()
+
+
+class Index:
+    def __init__(self, index_dir: Path, views: list[str] | None = None):
+        self.dir = Path(index_dir)
+        self.manifest = json.loads((self.dir / "manifest.json").read_text())
+        self.items = json.loads((self.dir / "items.json").read_text())
+        self.emb = np.load(self.dir / "embeddings.npy").astype(np.float32)
+        if views is not None:  # experiments: score with a subset of the stored views
+            keep = [i for i, it in enumerate(self.items) if it["view"] in views]
+            self.items = [self.items[i] for i in keep]
+            self.emb = self.emb[keep]
+        # group embedding rows into frames (video_id, time_s)
+        keys = [(it["video_id"], it["time_s"]) for it in self.items]
+        uniq = sorted(set(keys))
+        pos = {k: i for i, k in enumerate(uniq)}
+        self.frames = uniq
+        self.row_frame = np.array([pos[k] for k in keys])
+        # frame indices per video, in time order, for temporal smoothing
+        self.video_frames: dict[str, np.ndarray] = {}
+        for i, (v, _) in enumerate(uniq):
+            self.video_frames.setdefault(v, []).append(i)
+        self.video_frames = {v: np.array(ix) for v, ix in self.video_frames.items()}
+
+    def frame_scores(self, q: np.ndarray) -> np.ndarray:
+        row = self.emb @ q
+        out = np.full(len(self.frames), -np.inf, dtype=np.float32)
+        np.maximum.at(out, self.row_frame, row)
+        return out
+
+
+class Searcher:
+    def __init__(self, index_dir: Path, device: str = "auto",
+                 prompts: str = "plain", smooth: int = 0, views: list[str] | None = None,
+                 temporal: bool = True):
+        self.index = Index(index_dir, views)
+        m = self.index.manifest["model"]
+        self.enc = Encoder(m["name"], m["pretrained"], device)
+        self.prompts = PROMPT_SETS[prompts]
+        self.smooth = smooth
+        self.temporal = temporal
+        self.last_constraint = None
+
+    def embed_query(self, text: str) -> np.ndarray:
+        q = clean_query(text)
+        f = self.enc.encode_texts([p.format(q) for p in self.prompts]).mean(0)
+        return f / np.linalg.norm(f)
+
+    def _smooth(self, raw: np.ndarray, half: int) -> np.ndarray:
+        if half <= 0:
+            return raw
+        sm = raw.copy()
+        k = np.ones(2 * half + 1) / (2 * half + 1)
+        for ix in self.index.video_frames.values():
+            sm[ix] = np.convolve(np.pad(raw[ix], half, mode="edge"), k, mode="valid")
+        return sm
+
+    def rank(self, text: str) -> tuple[np.ndarray, np.ndarray]:
+        """Return (raw per-frame scores, scores used for ranking). Ranking scores
+        are smoothed (if enabled) and set to -inf outside any before/after
+        constraint parsed from the query."""
+        pq = parse(text) if self.temporal else ParsedQuery(text)
+        raw = self.index.frame_scores(self.embed_query(pq.main))
+        sm = self._smooth(raw, self.smooth)
+        allowed = self.constraint_mask(pq)
+        if allowed is not None:
+            sm = np.where(allowed, sm, -np.inf)
+        return raw, sm
+
+    def constraint_mask(self, pq: ParsedQuery) -> np.ndarray | None:
+        """Per video, find when the referenced things appear/disappear and allow
+        only frames on the requested side of that event.
+
+        A reference's presence curve is its per-frame score, lightly smoothed.
+        Its peak marks when it is most visible; "present" means above half way
+        between the curve's median (background level) and its peak.
+        """
+        self.last_constraint = None
+        if not pq.relation or not pq.refs:
+            return None
+        frames = self.index.frames
+        curves = [self._smooth(self.index.frame_scores(self.embed_query(r)), 1)
+                  for r in pq.refs]
+        allowed = np.zeros(len(frames), dtype=bool)
+        events = {}
+        for v, ix in self.index.video_frames.items():
+            times = np.array([frames[i][1] for i in ix])
+            ev = []
+            for c in curves:
+                s = c[ix]
+                p = int(np.argmax(s))
+                half = np.median(s) + 0.5 * (s[p] - np.median(s))
+                if pq.relation == "after_gone":
+                    below = np.where(s[p:] < half)[0]
+                    ev.append(times[p + below[0]] if len(below) else times[-1] + 1)
+                elif pq.relation == "before_appear":
+                    above = np.where(s[:p + 1] >= half)[0]
+                    ev.append(times[above[0]])
+                else:  # plain after / before: the reference's peak
+                    ev.append(times[p])
+            if pq.relation.startswith("after"):
+                e = max(ev)
+                allowed[ix] = times >= e
+            else:
+                e = min(ev)
+                allowed[ix] = times < e
+            events[v] = float(e)
+        self.last_constraint = {"relation": pq.relation, "refs": pq.refs, "event_s": events}
+        return allowed if allowed.any() else None
+
+    def search_one(self, qid, text: str) -> dict:
+        raw, sm = self.rank(text)
+        best = int(np.argmax(sm))
+        if self.smooth > 0:  # within the winning window, report the sharpest frame
+            v = self.index.frames[best][0]
+            ix = self.index.video_frames[v]
+            p = int(np.where(ix == best)[0][0])
+            win = ix[max(0, p - self.smooth): p + self.smooth + 1]
+            win = win[np.isfinite(sm[win])]  # stay inside the allowed time range
+            best = int(win[np.argmax(raw[win])])
+        vid, t = self.index.frames[best]
+        return {"id": qid, "status": "FOUND", "video_id": vid,
+                "time_s": round(float(t), 2), "score": round(float(raw[best]), 4)}
+
+    def search(self, queries: list[dict]) -> tuple[list[dict], dict]:
+        answers, lat = [], []
+        for q in queries:
+            t0 = time.perf_counter()
+            answers.append(self.search_one(q["id"], str(q["text"])))  # echo id as given
+            lat.append(time.perf_counter() - t0)
+        # warm latency: re-run every query once the model and kernels are hot
+        warm = []
+        for q in queries:
+            t0 = time.perf_counter()
+            self.search_one(q["id"], str(q["text"]))
+            warm.append(time.perf_counter() - t0)
+        stats = {"model_load_s": round(self.enc.load_s, 2),
+                 "first_query_s": round(lat[0], 4) if lat else None,
+                 "warm_query_ms_mean": round(1000 * float(np.mean(warm)), 2) if warm else None,
+                 "warm_query_ms_max": round(1000 * float(np.max(warm)), 2) if warm else None,
+                 "device": self.enc.device, "prompts": self.prompts, "smooth": self.smooth,
+                 "temporal": self.temporal, "queries": len(queries)}
+        return answers, stats

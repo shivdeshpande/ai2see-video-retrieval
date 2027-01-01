@@ -1,0 +1,392 @@
+{
+  "Q01": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "an indoor waiting area",
+      "benches"
+    ],
+    "gaps": {
+      "an indoor waiting area": 0.0,
+      "benches": 0.0
+    },
+    "colour_margins": {}
+  },
+  "Q02": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a large white bus",
+      "a parking lot"
+    ],
+    "gaps": {
+      "a large white bus": 0.0,
+      "a parking lot": 0.0
+    },
+    "colour_margins": {
+      "a large white bus": 0.0135
+    }
+  },
+  "Q03": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a bicycle",
+      "cars"
+    ],
+    "gaps": {
+      "a bicycle": 0.0,
+      "cars": 0.0
+    },
+    "colour_margins": {}
+  },
+  "Q04": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a pink or red bench",
+      "a window"
+    ],
+    "gaps": {
+      "a pink or red bench": 0.0,
+      "a window": 0.0121
+    },
+    "colour_margins": {}
+  },
+  "Q05": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a pedestrian"
+    ],
+    "gaps": {
+      "a pedestrian": 0.0
+    },
+    "colour_margins": {}
+  },
+  "Q06": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a camouflage-pattern backpack",
+      "a black bench"
+    ],
+    "gaps": {
+      "a camouflage-pattern backpack": 0.0,
+      "a black bench": 0.0
+    },
+    "colour_margins": {
+      "a black bench": 0.0225
+    }
+  },
+  "Q07": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a small red fire hydrant",
+      "a grass",
+      "a parking lot"
+    ],
+    "gaps": {
+      "a small red fire hydrant": 0.0,
+      "a grass": 0.0,
+      "a parking lot": 0.0
+    },
+    "colour_margins": {
+      "a small red fire hydrant": -0.0142
+    }
+  },
+  "Q08": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "silver drink dispensers",
+      "a table",
+      "gym bleachers"
+    ],
+    "gaps": {
+      "silver drink dispensers": 0.0253,
+      "a table": 0.0131,
+      "gym bleachers": 0.0
+    },
+    "colour_margins": {
+      "silver drink dispensers": -0.0283
+    }
+  },
+  "Q09": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "orange snack packets",
+      "a folding table",
+      "lockers"
+    ],
+    "gaps": {
+      "orange snack packets": 0.0,
+      "a folding table": 0.0,
+      "lockers": 0.0
+    },
+    "colour_margins": {
+      "orange snack packets": -0.0151
+    }
+  },
+  "Q10": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a red top",
+      "a wooden gym floor",
+      "chairs"
+    ],
+    "gaps": {
+      "a red top": 0.022,
+      "a wooden gym floor": 0.0,
+      "chairs": 0.019
+    },
+    "colour_margins": {
+      "a red top": 0.0113
+    }
+  },
+  "Q11": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a black jacket",
+      "green shoes",
+      "a high bun",
+      "a bag",
+      "a floor"
+    ],
+    "gaps": {
+      "a black jacket": 0.014,
+      "green shoes": 0.0183,
+      "a high bun": 0.0,
+      "a bag": 0.0129,
+      "a floor": 0.0501
+    },
+    "colour_margins": {
+      "a black jacket": -0.0046,
+      "green shoes": -0.0177
+    }
+  },
+  "Q12": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a person in light blue",
+      "drinks",
+      "a table",
+      "gym bleachers"
+    ],
+    "gaps": {
+      "a person in light blue": 0.05,
+      "drinks": 0.0224,
+      "a table": 0.0131,
+      "gym bleachers": 0.0
+    },
+    "colour_margins": {
+      "a person in light blue": -0.0442
+    }
+  },
+  "Q13": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a blue shirt",
+      "a chair",
+      "a snack table"
+    ],
+    "gaps": {
+      "a blue shirt": 0.0036,
+      "a chair": 0.035,
+      "a snack table": 0.0
+    },
+    "colour_margins": {
+      "a blue shirt": -0.0305
+    }
+  },
+  "Q14": {
+    "found": false,
+    "reasons": [
+      "'a cyclist' matches V2 better than V3 by 0.070"
+    ],
+    "phrases": [
+      "a cyclist",
+      "a wooden floor",
+      "a gym"
+    ],
+    "gaps": {
+      "a cyclist": 0.0696,
+      "a wooden floor": 0.0,
+      "a gym": 0.0
+    },
+    "colour_margins": {}
+  },
+  "Q15": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a small freestanding sign",
+      "a slim black pole",
+      "a pale wall",
+      "a waiting room"
+    ],
+    "gaps": {
+      "a small freestanding sign": 0.0,
+      "a slim black pole": 0.0193,
+      "a pale wall": 0.0433,
+      "a waiting room": 0.0
+    },
+    "colour_margins": {
+      "a slim black pole": 0.0135
+    }
+  },
+  "Q16": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a bright yellow school bus",
+      "cars"
+    ],
+    "gaps": {
+      "a bright yellow school bus": 0.0,
+      "cars": 0.0
+    },
+    "colour_margins": {
+      "a bright yellow school bus": -0.0427
+    }
+  },
+  "Q17": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a light-colored handbag",
+      "a black bench",
+      "a light top"
+    ],
+    "gaps": {
+      "a light-colored handbag": 0.0061,
+      "a black bench": 0.0,
+      "a light top": 0.0216
+    },
+    "colour_margins": {
+      "a black bench": 0.0276
+    }
+  },
+  "Q18": {
+    "found": false,
+    "reasons": [
+      "'a bright yellow motorcycle helmet': 'grey' fits better than 'yellow' by 0.054"
+    ],
+    "phrases": [
+      "a locker-lined hallway",
+      "a bright yellow motorcycle helmet"
+    ],
+    "gaps": {
+      "a locker-lined hallway": 0.0,
+      "a bright yellow motorcycle helmet": 0.0385
+    },
+    "colour_margins": {
+      "a bright yellow motorcycle helmet": -0.0543
+    }
+  },
+  "Q19": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a snack table",
+      "dark sunglasses"
+    ],
+    "gaps": {
+      "a snack table": 0.0,
+      "dark sunglasses": 0.0
+    },
+    "colour_margins": {}
+  },
+  "Q20": {
+    "found": false,
+    "reasons": [
+      "'a red bicycle' matches V2 better than V1 by 0.069"
+    ],
+    "phrases": [
+      "a red bicycle",
+      "a pink bench",
+      "a waiting room"
+    ],
+    "gaps": {
+      "a red bicycle": 0.0686,
+      "a pink bench": 0.0,
+      "a waiting room": 0.0
+    },
+    "colour_margins": {
+      "a red bicycle": -0.0257,
+      "a pink bench": -0.0244
+    }
+  },
+  "Q21": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "pedestrian wearing dark clothes",
+      "a visible",
+      "a red suv",
+      "a same driveway"
+    ],
+    "gaps": {
+      "pedestrian wearing dark clothes": 0.0,
+      "a visible": 0.0,
+      "a red suv": 0.0,
+      "a same driveway": 0.0
+    },
+    "colour_margins": {
+      "a red suv": 0.0181
+    }
+  },
+  "Q22": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a bus",
+      "an orange lift"
+    ],
+    "gaps": {
+      "a bus": 0.0,
+      "an orange lift": 0.0
+    },
+    "colour_margins": {
+      "an orange lift": -0.0325
+    }
+  },
+  "Q23": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a customer upright again",
+      "a bag",
+      "a shoulder",
+      "a snack table"
+    ],
+    "gaps": {
+      "a customer upright again": 0.0039,
+      "a bag": 0.0,
+      "a shoulder": 0.0,
+      "a snack table": 0.0
+    },
+    "colour_margins": {}
+  },
+  "Q24": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a dark-clothed person",
+      "an open gym floor",
+      "a drinks table"
+    ],
+    "gaps": {
+      "a dark-clothed person": 0.0181,
+      "an open gym floor": 0.0,
+      "a drinks table": 0.0275
+    },
+    "colour_margins": {}
+  }
+}

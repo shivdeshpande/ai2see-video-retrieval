@@ -85,6 +85,27 @@ chat transcripts are not included.
 | 23 | Held-out 3/4 looked good | Ran the calibration set through the real pipeline | Only 2/16 absent rejected there; reported as a limitation, not hidden |
 | 24 | NOTES said "7 genuine answers lost" | Recomputed the counterfactual exactly | It is 5; text corrected |
 
+## Checkpoint 4
+
+- **Instruction:** "Handle the event-order queries, choose one bottleneck,
+  make one measured improvement against an identical baseline, and report the
+  evidence trade-off."
+- **Check:** profiled a warm pass before optimising anything. 98% of search
+  time was the text encoder (71 calls, 330 texts per pass).
+- **Decision:** the first fix (batch each query's texts) missed its
+  prediction, so the bottleneck was re-measured. Indexing was chosen, and a
+  suggested loose reuse gate was replaced by a strict one after it lost Q13.
+
+| # | What looked off | Check run | Decision |
+|---|---|---|---|
+| 25 | Frozen checkpoint 3 already answered Q21–Q24 | Printed how each query parsed | Q23 (clause first) and Q24 ("has arrived") were misparsed; fixed generically, with negative tests |
+| 26 | Prediction: batching texts 65 → ~25 ms | Measured 61.6 → 56.4 ms, then timed the encoder vs batch size | 4.1 ms per text, linear: cost is the text count. Kept batching; moved to indexing |
+| 27 | fp16 looked like an easy 2× | Timed fp32 vs fp16 autocast on 160 real crops | ×1.12 only; dropped |
+| 28 | "76% of crops reusable" (mean-change gate) | Built the index and scored all 24 queries | 15 answers moved, Q13 lost: rejected. A strict local gate gives 27% reuse and 0 outcome changes: kept |
+| 29 | Same score could hide damage | Per-query outcome diff and reused-embedding cosine | mean2's 20/24 = Q13 lost + Q10 right by chance; reported, not hidden |
+| 30 | Q19 hypothesis "too small" | Tight crops on the hands at 37.5 s vs 53 s | Refuted; a motion test partly supports "needs motion", reported both |
+| 31 | Report claims | Re-checked each number against the raw outputs | Fixed three overstatements before commit |
+
 ## Infrastructure decisions
 
 - A remote A100 server was tried for speed. The Mac-to-server link was about

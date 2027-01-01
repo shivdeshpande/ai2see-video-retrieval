@@ -48,6 +48,31 @@ class Verdict:
     reasons: list[str] = field(default_factory=list)
 
 
+def colour_variants(phrase: str):
+    """(stated colour, [phrase with each colour]) for a phrase naming exactly one
+    colour, else None. "pink or red bench" is skipped: either colour is fine."""
+    if " or " in phrase:
+        return None
+    words = [_COLOUR_ALIASES.get(w, w) for w in phrase.split()]
+    stated = [w for w in words if w in COLOURS]
+    if len(stated) != 1:
+        return None
+    c0 = stated[0]
+    return c0, [re.sub(rf"\b{c0}\b", c, " ".join(words)) for c in COLOURS]
+
+
+def texts_needed(text: str) -> list[str]:
+    """Every text verify() will embed for this query (for one batched call)."""
+    main = parse(text).main
+    phrases = noun_phrases(main) or [main]
+    out = list(phrases)
+    for ph in phrases:
+        cv = colour_variants(ph)
+        if cv:
+            out += cv[1]
+    return out
+
+
 def verify(searcher, text: str, frame: int, gap_max: float = 0.06,
            colour_min: float = -0.049, window_s: float = 2.0) -> Verdict:
     idx = searcher.index
@@ -58,7 +83,7 @@ def verify(searcher, text: str, frame: int, gap_max: float = 0.06,
 
     # 1. agreement: every phrase must be best matched in the answer's video
     vix = idx.video_frames[video]
-    for ph, e in zip(phrases, searcher.enc.encode_texts(phrases)):
+    for ph, e in zip(phrases, searcher.encode(phrases)):
         fs = idx.frame_scores(e)
         gap = float(fs.max() - fs[vix].max())
         v.gaps[ph] = round(gap, 4)
@@ -71,15 +96,11 @@ def verify(searcher, text: str, frame: int, gap_max: float = 0.06,
     near = [i for i in vix if abs(idx.frames[i][1] - t) <= window_s]
     rows = np.where(np.isin(idx.row_frame, near))[0]
     for ph in phrases:
-        if " or " in ph:
-            continue  # "pink or red bench": either colour is acceptable
-        words = [_COLOUR_ALIASES.get(w, w) for w in ph.split()]
-        stated = [w for w in words if w in COLOURS]
-        if len(stated) != 1:
+        cv = colour_variants(ph)
+        if cv is None:
             continue
-        c0 = stated[0]
-        variants = [re.sub(rf"\b{c0}\b", c, " ".join(words)) for c in COLOURS]
-        sc = (idx.emb[rows] @ searcher.enc.encode_texts(variants).T).max(axis=0)
+        c0, variants = cv
+        sc = (idx.emb[rows] @ searcher.encode(variants).T).max(axis=0)
         own = sc[COLOURS.index(c0)]
         others = np.delete(sc, COLOURS.index(c0))
         margin = float(own - others.max())

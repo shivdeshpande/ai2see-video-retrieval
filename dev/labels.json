@@ -237,5 +237,69 @@
  "Q20": {
   "absent": true,
   "comment": "no bicycle in V1"
+ },
+ "Q21": {
+  "video_id": "V2",
+  "windows": [
+   [
+    45.5,
+    50
+   ]
+  ],
+  "strict": [
+   [
+    46,
+    49
+   ]
+  ],
+  "comment": "dark-clothed pedestrian is RIGHT of the red SUV at 39-42s, passes to its LEFT ~46-49s on the driveway"
+ },
+ "Q22": {
+  "video_id": "V2",
+  "windows": [
+   [
+    18.5,
+    21.5
+   ]
+  ],
+  "strict": [
+   [
+    19,
+    21
+   ]
+  ],
+  "comment": "white bus passes in front of the orange lift ~19-21s; cyclist appears ~28.5s"
+ },
+ "Q23": {
+  "video_id": "V4",
+  "windows": [
+   [
+    35.5,
+    47.5
+   ]
+  ],
+  "strict": [
+   [
+    36,
+    40
+   ]
+  ],
+  "comment": "customer bends over black bag 30-35s, upright with bag on shoulder from ~36s; strict = right after"
+ },
+ "Q24": {
+  "video_id": "V3",
+  "windows": [
+   [
+    45,
+    56.5
+   ]
+  ],
+  "strict": [
+   [
+    47,
+    55
+   ]
+  ],
+  "comment": "light-blue person reaches drinks table ~42-43s; dark-clothed person walks left across the floor 45-56s"
  }
 }

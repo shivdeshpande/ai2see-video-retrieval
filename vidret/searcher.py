@@ -84,7 +84,8 @@ class Searcher:
     def __init__(self, index_dir: Path, device: str = "auto",
                  prompts: str = "plain", smooth: int = 0, views: list[str] | None = None,
                  temporal: bool = True, local_weight: float = 0.5,
-                 reject: bool = False, reject_params: dict | None = None):
+                 reject: bool = False, reject_params: dict | None = None,
+                 batch_text: bool = True):
         self.index = Index(index_dir, views)
         self.index.local_weight = local_weight
         m = self.index.manifest["model"]
@@ -96,10 +97,38 @@ class Searcher:
         self.reject = reject                      # NOT_FOUND check (verify.py)
         self.reject_params = reject_params or {}
         self.verdicts: dict = {}
+        self.batch_text = batch_text              # checkpoint 4: batch text encodes
+        self._tcache: dict = {}
+        self.text_calls = 0
+
+    def encode(self, texts: list[str]) -> np.ndarray:
+        """Text embeddings. Texts prefetched for the current query (one batched
+        encoder call, see search_one) are served from a per-query dict; anything
+        else is encoded now. Nothing is kept between queries."""
+        missing = [t for t in dict.fromkeys(texts) if t not in self._tcache]
+        if missing:
+            for t, e in zip(missing, self.enc.encode_texts(missing)):
+                self._tcache[t] = e
+            self.text_calls += 1
+        return np.stack([self._tcache[t] for t in texts])
+
+    def texts_for(self, text: str) -> list[str]:
+        """All texts one query needs: the main clause (per prompt), the
+        before/after references, and the NOT_FOUND phrases and colour variants."""
+        pq = parse(text) if self.temporal else ParsedQuery(text)
+        fmt = lambda x: [p.format(clean_query(x)) for p in self.prompts]  # noqa: E731
+        out = fmt(pq.main)
+        if pq.relation:
+            for r in pq.refs:
+                out += fmt(r)
+        if self.reject:
+            from .verify import texts_needed
+            out += texts_needed(text)
+        return out
 
     def embed_query(self, text: str) -> np.ndarray:
         q = clean_query(text)
-        f = self.enc.encode_texts([p.format(q) for p in self.prompts]).mean(0)
+        f = self.encode([p.format(q) for p in self.prompts]).mean(0)
         return f / np.linalg.norm(f)
 
     def _smooth(self, raw: np.ndarray, half: int) -> np.ndarray:
@@ -149,7 +178,7 @@ class Searcher:
                 if pq.relation == "after_gone":
                     below = np.where(s[p:] < half)[0]
                     ev.append(times[p + below[0]] if len(below) else times[-1] + 1)
-                elif pq.relation == "before_appear":
+                elif pq.relation in ("before_appear", "after_appear"):
                     above = np.where(s[:p + 1] >= half)[0]
                     ev.append(times[above[0]])
                 else:  # plain after / before: the reference's peak
@@ -165,6 +194,9 @@ class Searcher:
         return allowed if allowed.any() else None
 
     def search_one(self, qid, text: str) -> dict:
+        self._tcache = {}                      # per query only
+        if self.batch_text:                    # one encoder call for the whole query
+            self.encode(self.texts_for(text))
         raw, sm = self.rank(text)
         best = int(np.argmax(sm))
         if self.smooth > 0:  # within the winning window, report the sharpest frame
@@ -184,7 +216,9 @@ class Searcher:
         return {"id": qid, "status": "FOUND", "video_id": vid,
                 "time_s": round(float(t), 2), "score": round(float(raw[best]), 4)}
 
-    def search(self, queries: list[dict]) -> tuple[list[dict], dict]:
+    def search(self, queries: list[dict], measure: bool = False) -> tuple[list[dict], dict]:
+        """Answer every query once. With measure=True, time a second (warm)
+        pass as a quick check; tools/benchmark.py does the full protocol."""
         answers, lat = [], []
         for q in queries:
             t0 = time.perf_counter()
@@ -192,7 +226,7 @@ class Searcher:
             lat.append(time.perf_counter() - t0)
         # warm latency: re-run every query once the model and kernels are hot
         warm = []
-        for q in queries:
+        for q in (queries if measure else []):
             t0 = time.perf_counter()
             self.search_one(q["id"], str(q["text"]))
             warm.append(time.perf_counter() - t0)
@@ -204,5 +238,6 @@ class Searcher:
                  "temporal": self.temporal, "local_weight": self.index.local_weight,
                  "reject": self.reject, "reject_params": self.reject_params,
                  "not_found": sum(a["status"] == "NOT_FOUND" for a in answers),
+                 "batch_text": self.batch_text, "text_encoder_calls": self.text_calls,
                  "queries": len(queries)}
         return answers, stats

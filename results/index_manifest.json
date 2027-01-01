@@ -13,6 +13,11 @@
     "timestamps": "PTS seconds from first frame"
   },
   "views": "pad+tiles+grid640",
+  "reuse": {
+    "policy": "strict",
+    "encoded_views": 3497,
+    "reused_views": 1303
+  },
   "device": "mps",
   "host": "Darwin arm64 py3.12.16",
   "videos": [
@@ -57,10 +62,10 @@
     "frames_processed": 480,
     "embeddings": 4800,
     "dim": 768,
-    "model_load_s": 3.62,
-    "decode_and_views_s": 4.7,
-    "encode_s": 86.03,
-    "indexing_time_s": 90.82,
+    "model_load_s": 3.76,
+    "decode_and_views_s": 7.37,
+    "encode_s": 59.37,
+    "indexing_time_s": 66.82,
     "video_seconds": 240.0,
     "index_bytes": 7634208
   }

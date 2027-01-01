@@ -1,0 +1,182 @@
+{
+  "protocol": [
+    "  python tools/benchmark.py --videos videos --queries queries.json       --out results/cp4/benchmark.json --builds 2 --cold 3 --passes 3",
+    "",
+    "For each configuration (baseline vs final):",
+    "  index   build the index in a fresh process (--builds times): wall time,",
+    "          indexing time, encoded/reused views, frames, on-disk size, peak RSS",
+    "  cold    fresh process: interpreter start -> imports -> model + index load ->",
+    "          first query answered (verification included); --cold runs",
+    "  warm    one process: one warm-up pass over all queries, then --passes timed",
+    "          passes; every query timed on its own, GPU synchronised before the",
+    "          clock is read; median / p95 / mean / max",
+    "",
+    "Caching (disclosed): no embeddings are cached between queries. Within one query",
+    "all its texts are encoded in one batch (final) or separately (baseline). Model",
+    "weights come from the local Hugging Face cache, and the index files and the",
+    "model are in the OS page cache after the first run. Each fresh process starts",
+    "with empty GPU kernel caches."
+  ],
+  "configs": {
+    "baseline": {
+      "reuse": "none",
+      "batch_text": false
+    },
+    "final": {
+      "reuse": "strict",
+      "batch_text": true
+    }
+  },
+  "baseline": {
+    "index": {
+      "runs": [
+        {
+          "wall_s": 94.07,
+          "indexing_time_s": 87.66,
+          "encode_s": 82.85,
+          "decode_and_views_s": 4.72,
+          "model_load_s": 4.31,
+          "frames": 480,
+          "embeddings": 4800,
+          "encoded_views": 4800,
+          "reused_views": 0,
+          "disk_bytes_total": 7635713,
+          "peak_rss_gb": 1.239,
+          "device": "mps"
+        },
+        {
+          "wall_s": 123.32,
+          "indexing_time_s": 88.33,
+          "encode_s": 83.57,
+          "decode_and_views_s": 4.68,
+          "model_load_s": 32.13,
+          "frames": 480,
+          "embeddings": 4800,
+          "encoded_views": 4800,
+          "reused_views": 0,
+          "disk_bytes_total": 7635714,
+          "peak_rss_gb": 1.239,
+          "device": "mps"
+        }
+      ],
+      "indexing_time_s_median": 87.995,
+      "build_wall_s_median": 108.695,
+      "frames": 480,
+      "embeddings": 4800,
+      "encoded_views": 4800,
+      "reused_views": 0,
+      "disk_bytes_total": 7635713,
+      "peak_rss_gb": 1.239
+    },
+    "cold_start": {
+      "runs": [
+        {
+          "wall_s": 7.137,
+          "imports_and_load_s": 6.638,
+          "first_query_s": 0.138,
+          "in_process_total_s": 6.776
+        },
+        {
+          "wall_s": 5.884,
+          "imports_and_load_s": 5.432,
+          "first_query_s": 0.121,
+          "in_process_total_s": 5.552
+        },
+        {
+          "wall_s": 5.571,
+          "imports_and_load_s": 5.144,
+          "first_query_s": 0.121,
+          "in_process_total_s": 5.265
+        }
+      ],
+      "wall_s_median": 5.884
+    },
+    "warm": {
+      "queries": 24,
+      "passes": 3,
+      "timed_queries": 72,
+      "median_ms": 72.01,
+      "p95_ms": 125.62,
+      "mean_ms": 61.83,
+      "max_ms": 132.98,
+      "text_encoder_calls_per_pass": 71.0,
+      "device": "mps"
+    }
+  },
+  "final": {
+    "index": {
+      "runs": [
+        {
+          "wall_s": 76.64,
+          "indexing_time_s": 70.06,
+          "encode_s": 62.46,
+          "decode_and_views_s": 7.5,
+          "model_load_s": 4.39,
+          "frames": 480,
+          "embeddings": 4800,
+          "encoded_views": 3497,
+          "reused_views": 1303,
+          "disk_bytes_total": 7635717,
+          "peak_rss_gb": 1.239,
+          "device": "mps"
+        },
+        {
+          "wall_s": 77.98,
+          "indexing_time_s": 70.66,
+          "encode_s": 62.89,
+          "decode_and_views_s": 7.67,
+          "model_load_s": 4.34,
+          "frames": 480,
+          "embeddings": 4800,
+          "encoded_views": 3497,
+          "reused_views": 1303,
+          "disk_bytes_total": 7635718,
+          "peak_rss_gb": 1.24,
+          "device": "mps"
+        }
+      ],
+      "indexing_time_s_median": 70.36,
+      "build_wall_s_median": 77.31,
+      "frames": 480,
+      "embeddings": 4800,
+      "encoded_views": 3497,
+      "reused_views": 1303,
+      "disk_bytes_total": 7635717,
+      "peak_rss_gb": 1.24
+    },
+    "cold_start": {
+      "runs": [
+        {
+          "wall_s": 8.012,
+          "imports_and_load_s": 7.1,
+          "first_query_s": 0.533,
+          "in_process_total_s": 7.634
+        },
+        {
+          "wall_s": 5.71,
+          "imports_and_load_s": 5.267,
+          "first_query_s": 0.112,
+          "in_process_total_s": 5.379
+        },
+        {
+          "wall_s": 5.734,
+          "imports_and_load_s": 5.271,
+          "first_query_s": 0.114,
+          "in_process_total_s": 5.385
+        }
+      ],
+      "wall_s_median": 5.734
+    },
+    "warm": {
+      "queries": 24,
+      "passes": 3,
+      "timed_queries": 72,
+      "median_ms": 66.34,
+      "p95_ms": 116.61,
+      "mean_ms": 56.51,
+      "max_ms": 124.56,
+      "text_encoder_calls_per_pass": 24.0,
+      "device": "mps"
+    }
+  }
+}

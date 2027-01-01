@@ -44,8 +44,8 @@ frames for one query under one model; it is not a probability, and absolute
 values differ by model (SigLIP scores are lower than CLIP's for an equally good
 match).
 
-Optional flags: `index --model/--pretrained/--fps/--views/--device`,
-`search --prompts plain|ensemble --smooth N --local-weight W --no-temporal --no-reject --reject-gap G --reject-colour C --explain why.json --report stats.json`. See
+Optional flags: `index --model/--pretrained/--fps/--views/--reuse strict|none|mean2/--device`,
+`search --prompts plain|ensemble --smooth N --local-weight W --no-temporal --no-reject --reject-gap G --reject-colour C --no-batch-text --explain why.json --report stats.json`. See
 `python main.py index -h`.
 
 ## What is in the repo
@@ -68,11 +68,14 @@ Optional flags: `index --model/--pretrained/--fps/--views/--device`,
 | `tests/test_query.py` | parser and query-cleaning checks |
 | `tests/test_small_objects.py` | checkpoint-2 failure test (small objects must stay visible) |
 | `tests/test_not_found.py` | checkpoint-3 failure test (cyclist-in-gym false match) and phrase splitter |
+| `tests/test_reuse.py` | checkpoint-4 failure test (small moving person must force a re-encode) |
+| `tools/benchmark.py` | checkpoint-4 timing protocol (build, cold start, warm median/p95) |
 | `dev/q05_probe.py` | the Q05 diagnosis in NOTES §7 |
 | `dev/labels.json` | development-only hand labels (never read by `main.py`) |
 | `dev/calibration_queries.json`, `dev/thresholds.json` | checkpoint-3 calibration set and selected thresholds |
 | `results/` | current answers and sheets; `cp1_baseline/`, `cp2_baseline/` = frozen earlier checkpoints; `cp2/`, `cp3/` = per-checkpoint analysis |
-| `NOTES.md` | design choices, measurements, failure analysis |
+| `REPORT.md` | final short report (checkpoint 4) |
+| `NOTES.md` | design choices, measurements, failure analysis per checkpoint |
 | `AGENT_LOG.md` | how the coding agent was directed and checked |
 | `CHANGELOG.md` | changes per checkpoint |
 
@@ -82,6 +85,7 @@ Optional flags: `index --model/--pretrained/--fps/--views/--device`,
 python tests/test_query.py
 python tests/test_small_objects.py   # last check uses ./index if present
 python tests/test_not_found.py       # end-to-end checks use ./index if present
+python tests/test_reuse.py
 ```
 
 ## Reproduce the submitted results
@@ -89,7 +93,8 @@ python tests/test_not_found.py       # end-to-end checks use ./index if present
 ```bash
 python main.py index  --videos videos --out index
 python main.py search --index index --queries queries.json --out results/answers.json \
-    --report results/search_stats.json --explain results/cp3/explain.json
+    --explain results/cp4/explain.json
+python tools/benchmark.py --out results/cp4/benchmark.json   # baseline vs final timings
 python tools/contact_sheet.py --videos videos --queries queries.json \
     --answers results/answers.json --out results/contact_sheet.jpg
 python tools/contact_sheet.py --videos videos --queries queries.json \

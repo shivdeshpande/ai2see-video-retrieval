@@ -21,8 +21,35 @@ from .sampling import probe, sample_frames
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".avi", ".m4v", ".webm"}
 
 
+# Checkpoint 4: skip re-encoding crops that have not changed (fixed cameras).
+# A view is reused when it matches the last *encoded* version of the same view
+# (same video, same crop position), so slow changes cannot drift through.
+#   strict: fewer than 3 pixels of a 96x96 grey thumbnail differ by > 24 levels.
+#           A small moving object (a person ~30x60 px in a 640-px crop is ~4x9
+#           thumbnail px) changes many pixels strongly, so it forces an encode.
+#   mean2:  mean absolute difference < 2 levels (experiment only: it lets small
+#           moving objects through; see NOTES, checkpoint 4).
+#   none:   encode every view (checkpoints 1-3).
+REUSE_POLICIES = ("strict", "mean2", "none")
+
+
+def _signature(img) -> np.ndarray:
+    return np.asarray(img.convert("L").resize((96, 96)), dtype=np.float32)
+
+
+def _unchanged(sig: np.ndarray, ref: np.ndarray, policy: str) -> bool:
+    if policy == "strict":
+        return int((np.abs(sig - ref) > 24).sum()) < 3
+    if policy == "mean2":
+        return float(np.abs(sig - ref).mean()) < 2.0
+    return False
+
+
 def build_index(videos_dir: Path, out_dir: Path, model: str, pretrained: str,
-                fps: float, views: str, batch_size: int, device: str) -> dict:
+                fps: float, views: str, batch_size: int, device: str,
+                reuse: str = "strict") -> dict:
+    if reuse not in REUSE_POLICIES:
+        raise SystemExit(f"unknown reuse policy {reuse}")
     videos = sorted(p for p in Path(videos_dir).iterdir()
                     if p.suffix.lower() in VIDEO_EXTS)
     if not videos:
@@ -32,7 +59,8 @@ def build_index(videos_dir: Path, out_dir: Path, model: str, pretrained: str,
     enc = Encoder(model, pretrained, device)
     t_start = time.perf_counter()
     t_decode = t_encode = 0.0
-    feats: list[np.ndarray] = []
+    encoded: dict[int, np.ndarray] = {}   # row -> embedding (encoded rows)
+    source: dict[int, int] = {}           # row -> encoded row it reuses
     items: list[dict] = []
     infos = []
     n_frames = 0
@@ -40,26 +68,38 @@ def build_index(videos_dir: Path, out_dir: Path, model: str, pretrained: str,
     for vp in videos:
         info = probe(vp)
         infos.append(info.__dict__)
-        buf_imgs, buf_meta = [], []
+        buf_imgs: list = []
+        buf_rows: list[int] = []
+        ref: dict[str, tuple[np.ndarray, int]] = {}   # view name -> (signature, row)
 
         def flush():
             nonlocal t_encode
             if not buf_imgs:
                 return
             t0 = time.perf_counter()
-            feats.append(enc.encode_images(buf_imgs))
+            out = enc.encode_images(buf_imgs)
             enc.sync()
             t_encode += time.perf_counter() - t0
-            items.extend(buf_meta)
+            for r, e in zip(buf_rows, out):
+                encoded[r] = e
             buf_imgs.clear()
-            buf_meta.clear()
+            buf_rows.clear()
 
         t0 = time.perf_counter()
         for t, img in sample_frames(vp, fps):
             n_frames += 1
             for vname, vimg in make_views(img, views):
+                row = len(items)
+                items.append({"video_id": info.video_id, "time_s": t, "view": vname})
+                if reuse != "none":
+                    sig = _signature(vimg)
+                    prev = ref.get(vname)
+                    if prev is not None and _unchanged(sig, prev[0], reuse):
+                        source[row] = prev[1]
+                        continue
+                    ref[vname] = (sig, row)
                 buf_imgs.append(vimg)
-                buf_meta.append({"video_id": info.video_id, "time_s": t, "view": vname})
+                buf_rows.append(row)
             if len(buf_imgs) >= batch_size:
                 t_decode += time.perf_counter() - t0
                 flush()
@@ -67,7 +107,13 @@ def build_index(videos_dir: Path, out_dir: Path, model: str, pretrained: str,
         t_decode += time.perf_counter() - t0
         flush()
 
-    emb = np.concatenate(feats).astype(np.float16)
+    dim = len(next(iter(encoded.values())))
+    emb = np.empty((len(items), dim), dtype=np.float32)
+    for r, e in encoded.items():
+        emb[r] = e
+    for r, src in source.items():      # sources are always encoded rows
+        emb[r] = encoded[src]
+    emb = emb.astype(np.float16)
     total_s = time.perf_counter() - t_start
     np.save(out_dir / "embeddings.npy", emb)
     (out_dir / "items.json").write_text(json.dumps(items))
@@ -81,6 +127,7 @@ def build_index(videos_dir: Path, out_dir: Path, model: str, pretrained: str,
                   "torch_version": __import__("torch").__version__},
         "sampling": {"fps": fps, "timestamps": "PTS seconds from first frame"},
         "views": views,
+        "reuse": {"policy": reuse, "encoded_views": len(encoded), "reused_views": len(source)},
         "device": enc.device,
         "host": f"{platform.system()} {platform.machine()} py{platform.python_version()}",
         "videos": infos,

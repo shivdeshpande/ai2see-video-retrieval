@@ -2,6 +2,24 @@
 
 Newest checkpoint first. Checkpoint 1's notes are kept unchanged below.
 
+## Checkpoint 4: repeated search
+
+The final short report is **`REPORT.md`**: results on all 24 queries, the
+bottleneck and the measured improvement, the evidence trade-off, two
+timestamped failure analyses and the accepted/changed/rejected AI suggestions.
+Supporting files are in `results/cp4/`:
+- `benchmark.json`: baseline vs final timings (`tools/benchmark.py`);
+- `reuse_tradeoff.md`: reuse policy vs evidence quality;
+- `compare_24.txt`: frozen checkpoint 3 vs final, per query;
+- `explain.json`: NOT_FOUND evidence.
+
+In short: the frozen checkpoint 3 (`results/cp3_baseline/`) already answered
+the four event-order queries; the parser now also reads clause-first
+"After X, …" and "after X has arrived" correctly. Indexing was the chosen
+bottleneck: change-gated reuse of unchanged crops cut index build time by 20%
+with no answer outcome changes. A looser gate (74% reuse, 3× faster) was
+rejected because it lost Q13.
+
 ## Checkpoint 3: when should search return nothing?
 
 **Result on all 20 queries:** 13 → **16** right. 3 of 4 false matches rejected
@@ -428,7 +446,7 @@ here is answerable, so every status is `FOUND`.
 | warm query latency | 9.69 ms mean, 20.31 ms max (MPS); incl. text encoding and, for Q05, 2 extra reference encodings |
 | same on CPU only | indexing 32.2 s, warm query 23.7 ms, identical answers |
 
-Source: `results/index_manifest.json` and `results/search_stats.json`. CPU
+Source (in the checkpoint-1 snapshot `c166c9d`): `results/index_manifest.json` and `results/search_stats.json`. CPU
 numbers from `--device cpu` on the same machine.
 
 ### 7. A weak / surprising result: Q05, and a testable explanation

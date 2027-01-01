@@ -21,6 +21,7 @@ DEFAULT_VIEWS = "pad+tiles+grid640"
 DEFAULT_PROMPTS = "plain"
 DEFAULT_SMOOTH = 0
 DEFAULT_LOCAL_WEIGHT = 0.5
+DEFAULT_REUSE = "strict"  # checkpoint 4: see NOTES
 # NOT_FOUND thresholds (checkpoint 3): strictest values that keep every genuine
 # calibration query FOUND, plus a margin. See NOTES / dev/thresholds.json.
 DEFAULT_REJECT_GAP = 0.06
@@ -30,8 +31,8 @@ DEFAULT_REJECT_COLOUR = -0.049
 def cmd_index(a):
     from vidret.indexer import build_index
     m = build_index(Path(a.videos), Path(a.out), a.model, a.pretrained,
-                    a.fps, a.views, a.batch_size, a.device)
-    print(json.dumps({"device": m["device"], **m["stats"]}, indent=2), file=sys.stderr)
+                    a.fps, a.views, a.batch_size, a.device, reuse=a.reuse)
+    print(json.dumps({"device": m["device"], **m["stats"], **m["reuse"]}, indent=2), file=sys.stderr)
 
 
 def cmd_search(a):
@@ -40,8 +41,9 @@ def cmd_search(a):
     s = Searcher(Path(a.index), a.device, a.prompts, a.smooth,
                  temporal=not a.no_temporal, local_weight=a.local_weight,
                  reject=not a.no_reject,
-                 reject_params={"gap_max": a.reject_gap, "colour_min": a.reject_colour})
-    answers, stats = s.search(queries)
+                 reject_params={"gap_max": a.reject_gap, "colour_min": a.reject_colour},
+                 batch_text=not a.no_batch_text)
+    answers, stats = s.search(queries, measure=bool(a.report))
     if a.explain:
         Path(a.explain).parent.mkdir(parents=True, exist_ok=True)
         Path(a.explain).write_text(json.dumps(
@@ -68,6 +70,8 @@ def main(argv=None):
     pi.add_argument("--fps", type=float, default=DEFAULT_FPS)
     pi.add_argument("--views", default=DEFAULT_VIEWS, choices=list(VIEW_MODES))
     pi.add_argument("--batch-size", type=int, default=32)
+    pi.add_argument("--reuse", default=DEFAULT_REUSE, choices=["strict", "mean2", "none"],
+                    help="skip re-encoding crops that have not changed since their last encode")
     pi.add_argument("--device", default="auto")
     pi.set_defaults(func=cmd_index)
 
@@ -90,6 +94,8 @@ def main(argv=None):
     ps.add_argument("--reject-colour", type=float, default=DEFAULT_REJECT_COLOUR,
                     help="NOT_FOUND if a stated colour loses to another colour by more than -this")
     ps.add_argument("--explain", help="optional path: per-query NOT_FOUND evidence as JSON")
+    ps.add_argument("--no-batch-text", action="store_true",
+                    help="encode texts in separate calls (checkpoint-3 behaviour; for benchmarking)")
     ps.add_argument("--device", default="auto")
     ps.add_argument("--report", help="optional path for latency stats JSON")
     ps.set_defaults(func=cmd_search)

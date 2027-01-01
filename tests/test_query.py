@@ -17,6 +17,15 @@ CASES = [
     ("Find a person sitting down right after the bus leaves.", "after_gone", ["a bus"]),
     ("Show the car parked before the truck arrives.", "before_appear", ["a truck"]),
     ("Show a man crossing the road after the bus passes.", "after", ["a bus passes"]),
+    # checkpoint 4: arrival, and the clause placed first
+    ("Show the dark-clothed person walking left across the open gym floor toward the drinks table "
+     "after someone in light blue has arrived there.", "after_appear", ["a person in light blue"]),
+    ("After bending down over a black bag, show the customer upright again with the bag on "
+     "their shoulder at the snack table.", "after", ["a person bending down over a black bag"]),
+    ("After the bus leaves, show a man crossing.", "after_gone", ["a bus"]),
+    ("Before the truck arrives, find the empty lot.", "before_appear", ["a truck"]),
+    ("Show the bus crossing in front of the orange lift, before the cyclist appears.",
+     "before_appear", ["a cyclist"]),
     # no temporal meaning: must be left alone
     ("Find the indoor waiting area with several rows of benches.", None, []),
     ("Find a person seated on a pink or red bench near a window.", None, []),

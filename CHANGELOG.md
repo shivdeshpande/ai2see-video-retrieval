@@ -1,5 +1,20 @@
 # Changelog
 
+## Checkpoint 4 — repeated search
+
+- `queries.json` = all 24 public queries; frozen checkpoint-3 results in
+  `results/cp3_baseline/`.
+- Parser: clause-first "After/Before X, …" and "after X has arrived"
+  (first appearance); actions without a subject become "a person …".
+- Indexing: change-gated embedding reuse (`index --reuse strict`, default;
+  `none` reproduces checkpoint 3; `mean2` kept for the documented
+  experiment). The manifest records encoded/reused views.
+- Search: all texts for one query encoded in one batch (`--no-batch-text` for
+  the baseline); the extra warm pass only runs with `--report`.
+- `tools/benchmark.py` (build / cold / warm protocol); `tests/test_reuse.py`;
+  new parser tests.
+- `REPORT.md` (final report); `results/cp4/`.
+
 ## Checkpoint 3 — when should search return nothing?
 
 - Queries Q14–Q20 added (20 in total); frozen checkpoint-2 results on all 20

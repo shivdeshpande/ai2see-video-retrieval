@@ -21,24 +21,13 @@ import numpy as np
 from .encoder import Encoder
 from .views import view_group
 from .query import ParsedQuery, parse
-
-_LEAD = re.compile(
-    r"^\s*(please\s+)?(find|show( me)?|locate|search( for)?|look for|retrieve|"
-    r"get|give me|return|where is|where are|identify|spot)\s+", re.I)
+from .text import clean_query  # noqa: F401  (re-export)
 
 PROMPT_SETS = {
     "plain": ["{}"],
     "ensemble": ["{}", "a photo of {}", "a surveillance camera image of {}",
                  "a CCTV frame showing {}"],
 }
-
-
-def clean_query(text: str) -> str:
-    """Drop the instruction verb ("Find", "Show ...") so the text reads like a
-    caption, which is the kind of text these models were trained on."""
-    q = _LEAD.sub("", text.strip())
-    q = q.rstrip(" .?!")
-    return q or text.strip()
 
 
 class Index:
@@ -94,7 +83,8 @@ class Index:
 class Searcher:
     def __init__(self, index_dir: Path, device: str = "auto",
                  prompts: str = "plain", smooth: int = 0, views: list[str] | None = None,
-                 temporal: bool = True, local_weight: float = 0.5):
+                 temporal: bool = True, local_weight: float = 0.5,
+                 reject: bool = False, reject_params: dict | None = None):
         self.index = Index(index_dir, views)
         self.index.local_weight = local_weight
         m = self.index.manifest["model"]
@@ -103,6 +93,9 @@ class Searcher:
         self.smooth = smooth
         self.temporal = temporal
         self.last_constraint = None
+        self.reject = reject                      # NOT_FOUND check (verify.py)
+        self.reject_params = reject_params or {}
+        self.verdicts: dict = {}
 
     def embed_query(self, text: str) -> np.ndarray:
         q = clean_query(text)
@@ -182,6 +175,12 @@ class Searcher:
             win = win[np.isfinite(sm[win])]  # stay inside the allowed time range
             best = int(win[np.argmax(raw[win])])
         vid, t = self.index.frames[best]
+        if self.reject:
+            from .verify import verify
+            verdict = verify(self, text, best, **self.reject_params)
+            self.verdicts[qid] = verdict
+            if not verdict.found:
+                return {"id": qid, "status": "NOT_FOUND"}
         return {"id": qid, "status": "FOUND", "video_id": vid,
                 "time_s": round(float(t), 2), "score": round(float(raw[best]), 4)}
 
@@ -203,5 +202,7 @@ class Searcher:
                  "warm_query_ms_max": round(1000 * float(np.max(warm)), 2) if warm else None,
                  "device": self.enc.device, "prompts": self.prompts, "smooth": self.smooth,
                  "temporal": self.temporal, "local_weight": self.index.local_weight,
+                 "reject": self.reject, "reject_params": self.reject_params,
+                 "not_found": sum(a["status"] == "NOT_FOUND" for a in answers),
                  "queries": len(queries)}
         return answers, stats

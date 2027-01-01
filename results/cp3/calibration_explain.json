@@ -1,0 +1,426 @@
+{
+  "C01": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "an atm machine",
+      "a waiting room"
+    ],
+    "gaps": {
+      "an atm machine": 0.0,
+      "a waiting room": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C02": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "an orange boom lift",
+      "a parking lot"
+    ],
+    "gaps": {
+      "an orange boom lift": 0.0,
+      "a parking lot": 0.0
+    },
+    "colour_margins": {
+      "an orange boom lift": -0.0136
+    }
+  },
+  "C03": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a basketball hoop",
+      "a gym floor"
+    ],
+    "gaps": {
+      "a basketball hoop": 0.0,
+      "a gym floor": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C04": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "lockers",
+      "a school hallway"
+    ],
+    "gaps": {
+      "lockers": 0.0,
+      "a school hallway": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C05": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a red suv",
+      "a parking lot"
+    ],
+    "gaps": {
+      "a red suv": 0.0,
+      "a parking lot": 0.0
+    },
+    "colour_margins": {
+      "a red suv": 0.0174
+    }
+  },
+  "C06": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a woman",
+      "a blue shirt",
+      "a folding table"
+    ],
+    "gaps": {
+      "a woman": 0.0,
+      "a blue shirt": 0.0012,
+      "a folding table": 0.0
+    },
+    "colour_margins": {
+      "a blue shirt": -0.0314
+    }
+  },
+  "C07": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "empty dark chairs",
+      "a gym floor"
+    ],
+    "gaps": {
+      "empty dark chairs": 0.0028,
+      "a gym floor": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C08": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a man reading",
+      "a waiting room"
+    ],
+    "gaps": {
+      "a man reading": 0.0,
+      "a waiting room": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C09": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a white trailer building",
+      "a parking lot"
+    ],
+    "gaps": {
+      "a white trailer building": 0.0,
+      "a parking lot": 0.0
+    },
+    "colour_margins": {
+      "a white trailer building": 0.0042
+    }
+  },
+  "C10": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a backpack",
+      "a hallway"
+    ],
+    "gaps": {
+      "a backpack": 0.0,
+      "a hallway": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C11": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "red bleachers",
+      "a gym"
+    ],
+    "gaps": {
+      "red bleachers": 0.0,
+      "a gym": 0.0
+    },
+    "colour_margins": {
+      "red bleachers": 0.0071
+    }
+  },
+  "C12": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a rolling suitcase"
+    ],
+    "gaps": {
+      "a rolling suitcase": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C13": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a black trash can",
+      "an atm"
+    ],
+    "gaps": {
+      "a black trash can": 0.0131,
+      "an atm": 0.0239
+    },
+    "colour_margins": {
+      "a black trash can": -0.03
+    }
+  },
+  "C14": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a magazine",
+      "a black bench"
+    ],
+    "gaps": {
+      "a magazine": 0.0,
+      "a black bench": 0.0
+    },
+    "colour_margins": {
+      "a black bench": 0.0275
+    }
+  },
+  "C15": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a drink bottle",
+      "a hallway"
+    ],
+    "gaps": {
+      "a drink bottle": 0.0,
+      "a hallway": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C16": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a dog",
+      "a grass"
+    ],
+    "gaps": {
+      "a dog": 0.0,
+      "a grass": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C17": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a swimming pool"
+    ],
+    "gaps": {
+      "a swimming pool": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C18": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a skateboard"
+    ],
+    "gaps": {
+      "a skateboard": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C19": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a decorated christmas tree"
+    ],
+    "gaps": {
+      "a decorated christmas tree": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C20": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a police car",
+      "flashing lights"
+    ],
+    "gaps": {
+      "a police car": 0.0,
+      "flashing lights": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C21": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "an open umbrella"
+    ],
+    "gaps": {
+      "an open umbrella": 0.0028
+    },
+    "colour_margins": {}
+  },
+  "C22": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a snow",
+      "a ground"
+    ],
+    "gaps": {
+      "a snow": 0.003,
+      "a ground": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C23": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a people playing basketball",
+      "a gym"
+    ],
+    "gaps": {
+      "a people playing basketball": 0.0,
+      "a gym": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C24": {
+    "found": false,
+    "reasons": [
+      "'a green bus': 'white' fits better than 'green' by 0.059"
+    ],
+    "phrases": [
+      "a green bus",
+      "a parking lot"
+    ],
+    "gaps": {
+      "a green bus": 0.0,
+      "a parking lot": 0.0
+    },
+    "colour_margins": {
+      "a green bus": -0.0593
+    }
+  },
+  "C25": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a blue fire hydrant",
+      "a grass"
+    ],
+    "gaps": {
+      "a blue fire hydrant": 0.0,
+      "a grass": 0.0
+    },
+    "colour_margins": {
+      "a blue fire hydrant": -0.0085
+    }
+  },
+  "C26": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a yellow backpack",
+      "a black bench"
+    ],
+    "gaps": {
+      "a yellow backpack": 0.0135,
+      "a black bench": 0.0
+    },
+    "colour_margins": {
+      "a yellow backpack": -0.0208,
+      "a black bench": 0.0244
+    }
+  },
+  "C27": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a red shirt",
+      "a snack table"
+    ],
+    "gaps": {
+      "a red shirt": 0.0249,
+      "a snack table": 0.0
+    },
+    "colour_margins": {
+      "a red shirt": -0.0443
+    }
+  },
+  "C28": {
+    "found": false,
+    "reasons": [
+      "'a cyclist' matches V2 better than V1 by 0.074"
+    ],
+    "phrases": [
+      "a cyclist",
+      "a waiting room"
+    ],
+    "gaps": {
+      "a cyclist": 0.074,
+      "a waiting room": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C29": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a pink bench",
+      "a gym"
+    ],
+    "gaps": {
+      "a pink bench": 0.0,
+      "a gym": 0.0289
+    },
+    "colour_margins": {
+      "a pink bench": -0.0153
+    }
+  },
+  "C30": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a wheelchair",
+      "a waiting room"
+    ],
+    "gaps": {
+      "a wheelchair": 0.0,
+      "a waiting room": 0.0
+    },
+    "colour_margins": {}
+  },
+  "C31": {
+    "found": true,
+    "reasons": [],
+    "phrases": [
+      "a motorcycle",
+      "a parking lot"
+    ],
+    "gaps": {
+      "a motorcycle": 0.0,
+      "a parking lot": 0.0
+    },
+    "colour_margins": {}
+  }
+}

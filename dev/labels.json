@@ -185,5 +185,57 @@
    ]
   ],
   "comment": "blue-shirt woman seated behind snack table until ~8.5s, rises 9-10.5s, standing by 11s"
+ },
+ "Q14": {
+  "absent": true,
+  "comment": "no bicycle anywhere in V3 (gym); the only cyclist is in V2, outdoors"
+ },
+ "Q15": {
+  "video_id": "V1",
+  "windows": [
+   [
+    0,
+    60
+   ]
+  ],
+  "comment": "small sign on a black pole by the left wall of the waiting room, whole clip"
+ },
+ "Q16": {
+  "absent": true,
+  "comment": "only bus is the WHITE coach in V2; zero bright-yellow pixels in any V2 frame (HSV scan, 1 fps)"
+ },
+ "Q17": {
+  "video_id": "V1",
+  "windows": [
+   [
+    0,
+    60
+   ]
+  ],
+  "comment": "woman in light hoodie on black bench, beige handbag beside her, whole clip"
+ },
+ "Q18": {
+  "absent": true,
+  "comment": "no helmet in V4; max 2 bright-yellow pixels in any V4 frame (HSV scan, 1 fps)"
+ },
+ "Q19": {
+  "video_id": "V4",
+  "windows": [
+   [
+    50,
+    56
+   ]
+  ],
+  "strict": [
+   [
+    51,
+    55
+   ]
+  ],
+  "comment": "customer = high bun, black jacket, dark sunglasses; seller (blue shirt) reaches across at 51s, customer reaches back 52-55s"
+ },
+ "Q20": {
+  "absent": true,
+  "comment": "no bicycle in V1"
  }
 }

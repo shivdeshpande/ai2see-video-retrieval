@@ -1,0 +1,30 @@
+[
+  {
+    "id": "Q14",
+    "status": "FOUND",
+    "video_id": "V3",
+    "time_s": 48.5,
+    "score": 0.1311
+  },
+  {
+    "id": "Q16",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 20.0,
+    "score": 0.1131
+  },
+  {
+    "id": "Q18",
+    "status": "FOUND",
+    "video_id": "V4",
+    "time_s": 44.5,
+    "score": 0.0711
+  },
+  {
+    "id": "Q20",
+    "status": "FOUND",
+    "video_id": "V1",
+    "time_s": 0.0,
+    "score": 0.073
+  }
+]

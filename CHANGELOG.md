@@ -1,5 +1,22 @@
 # Changelog
 
+## Checkpoint 3 — when should search return nothing?
+
+- Queries Q14–Q20 added (20 in total); frozen checkpoint-2 results on all 20
+  in `results/cp2_baseline/`.
+- NOT_FOUND check (`vidret/verify.py`): noun-phrase agreement across videos
+  plus a colour-swap check; on by default, `--no-reject` restores checkpoint 2.
+  `--reject-gap`, `--reject-colour` and `--explain` flags added.
+- Rule-based noun-phrase splitter (`vidret/phrases.py`); query text helpers
+  moved to `vidret/text.py` (no torch import).
+- Calibration set `dev/calibration_queries.json` (31 queries) and thresholds
+  in `dev/thresholds.json`; labels for Q14–Q20 in `dev/labels.json`.
+- `tools/score_answers.py` now grades NOT_FOUND (correct rejection, false
+  match, genuine lost).
+- Tests: `tests/test_not_found.py`.
+- Results: `results/answers.json` (20), `results/cp3/` (comparison,
+  calibration evaluation, explanations, absent-query frames).
+
 ## Checkpoint 2 — search for details
 
 - Added V3, V4 and queries Q06–Q13; `queries.json` now holds all 13.

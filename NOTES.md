@@ -2,6 +2,159 @@
 
 Newest checkpoint first. Checkpoint 1's notes are kept unchanged below.
 
+## Checkpoint 3: when should search return nothing?
+
+**Result on all 20 queries:** 13 → **16** right. 3 of 4 false matches rejected
+(Q14, Q18, Q20), **0 genuine matches lost**, Q16 still a false match. Cost: warm
+query 9 → 69 ms. Details: `results/cp3/`.
+
+### Order of work
+
+1. Saved the previous system's results first: the frozen checkpoint-2 commit
+   `71617be` was run from a separate worktree on all 20 queries →
+   `results/cp2_baseline/`. It answers FOUND for everything.
+2. Checked the seven new queries in the footage (labels in `dev/labels.json`):
+   - Absent: Q14 (no bicycle in the gym), Q16 (the only bus is the white
+     coach; a 1 fps HSV scan finds **zero** bright-yellow pixels in any V2
+     frame), Q18 (at most 2 yellow pixels in any V4 frame, so no helmet),
+     Q20 (no bicycle in V1).
+   - Present: Q15 (sign on a pole), Q17 (beige handbag by the woman in the
+     light top), Q19 (the customer in dark sunglasses and the seller reach
+     across the table at about 51–55 s).
+3. Measured candidate signals, chose a rule on the calibration subset, then
+   evaluated it once on the held-out queries.
+
+### Why a score threshold cannot work
+
+Whole-sentence similarity is dominated by the scene words. *"Show a cyclist
+riding across the wooden floor of the gym"* scores **+0.131** on a gym frame
+with no cyclist, higher than most genuine answers, while the genuine
+camouflage backpack (Q06) scores **−0.006**. Any threshold that keeps Q06
+accepts Q14. SigLIP's own sigmoid probability (the model is trained with a
+per-pair yes/no loss, so this is its native confidence) fails the same way:
+Q06 p = 0.0001, absent Q14 p = 0.989.
+
+Using the same selection rule as below (strictest threshold that keeps every
+genuine calibration query), a score threshold or a probability threshold
+rejects **0 of the 4** held-out absent queries (`results/cp3/simple_thresholds.txt`).
+
+### The rejection rule (`vidret/verify.py`)
+
+Check the *parts* of the query, with two relative tests that need no absolute
+calibration:
+
+1. **Agreement.** Split the query into noun phrases (`vidret/phrases.py`, rule
+   based: *"a cyclist"*, *"a wooden floor"*, *"a gym"*). For each phrase,
+   compare its best match anywhere with its best match in the answer's video.
+   **NOT_FOUND if any phrase fits another video better by more than 0.06.**
+   This catches "right scene, missing object": *"a cyclist"* fits the
+   parking-lot video (where a real cyclist is) better than the gym.
+2. **Colour.** For a phrase stating one colour, swap in 12 other colours and
+   score each variant on the views within ±2 s of the answer.
+   **NOT_FOUND if another colour beats the stated one by more than 0.049.**
+   This is CLIP's zero-shot classification, used as a check.
+
+Each rejection is explained (`--explain`, `results/cp3/explain.json`):
+
+| query | reason |
+|---|---|
+| Q14 | 'a cyclist' matches V2 better than V3 by 0.069 |
+| Q18 | 'a bright yellow motorcycle helmet': 'grey' fits better than 'yellow' by 0.057 |
+| Q20 | 'a red bicycle' matches V2 better than V1 by 0.069 |
+
+### How the thresholds were selected (calibration subset)
+
+**Calibration subset (tuned on):**
+- Q01–Q13: all genuine, labelled at checkpoints 1–2, in the official style.
+- 31 queries I wrote and labelled by looking at the footage
+  (`dev/calibration_queries.json`): 15 present and 16 absent, including
+  near-misses in the official style (*a green bus*, *a blue hydrant*, *a
+  yellow backpack*, *a cyclist in the waiting room*).
+
+In total: 28 genuine, 16 absent.
+
+**Held out (not tuned on):** Q14–Q20.
+
+**Selection rule:** use the *strictest* thresholds that still keep **every**
+genuine calibration query FOUND, plus a margin. Losing a genuine match costs a
+retrieval point, so the rule is built to lose none.
+- The worst genuine agreement gap is 0.050 (Q11), so the threshold is 0.06.
+- The worst genuine colour margin is −0.044 (Q12, "light blue" under indoor
+  light), so the threshold is −0.049.
+
+`dev/thresholds.json` holds the values; `dev/verify_probe.py` and
+`dev/colour_probe.py` hold the measurements.
+
+An earlier calibration set of only short queries was **not representative**.
+Official queries have more phrases ("a pale wall", "a chair") that naturally
+also appear in other videos, so their gaps are larger. The same rule applied to
+the short queries alone gives G = 0.034 and C = −0.036, which would have
+rejected **5 genuine official answers** (Q08, Q11, Q12, Q13, Q15). Adding
+Q01–Q13 to the calibration set fixed that.
+
+### Evaluation, separately
+
+| | absent rejected | genuine lost | genuine: right video |
+|---|---|---|---|
+| calibration (44) | **2/16** (green bus, cyclist in waiting room) | 0/28 | 27/28 |
+| held-out Q14–Q20 (7) | **3/4** (Q14, Q18, Q20) | 0/3 | 2/3 (Q19 wrong moment, not rejected) |
+
+Calibration detail: `results/cp3/calibration_eval.txt`.
+
+### Baseline vs improved, all 20 (`results/cp3/compare_20.txt`)
+
+| | right | correct match | correct rejection | false match | wrong moment | genuine lost |
+|---|---|---|---|---|---|---|
+| checkpoint 2 (`results/cp2_baseline/`) | 13/20 | 13 | 0 | 4 | 3 | 0 |
+| checkpoint 3 (`results/answers.json`) | **16/20** | 13 | **3** | 1 (Q16) | 3 | **0** |
+
+- **False matches rejected:** Q14, Q18, Q20. Their would-be frames are in
+  `results/cp3/absent_queries_baseline_frames.jpg`; none shows the requested
+  object.
+- **Genuine matches lost:** none.
+- **Not caught:** Q16 (yellow school bus). "white" beats "yellow" by 0.043, just
+  inside the 0.049 allowed by the genuine "light blue" case.
+- **Unchanged:** Q10, Q11 and Q19 are genuine queries answered at the wrong
+  moment. The check does not (and should not) reject them.
+
+### Honest limits
+
+- **Weak on unrelated absent objects.** On calibration, a dog, a pool, a
+  skateboard or a Christmas tree are all still FOUND. The agreement test only
+  fires when the missing thing exists *somewhere else*, or has a testable
+  colour. The held-out 3/4 is flattered by the official negatives being
+  exactly "misplaced object" near-misses.
+- **Small held-out set.** Four absent queries is a very uncertain estimate.
+- **Colour check is noisy** on small objects under indoor light (genuine blue
+  shirt → "grey"). That forced a loose threshold, which is why Q16 passes.
+- **Partial leakage.** The exploratory probes printed signal values for
+  Q14–Q20, and the vague-word list in `phrases.py` ("customer", "seller",
+  "exchange") was written after reading Q19. The thresholds themselves come
+  mechanically from the calibration subset.
+- **Latency:** 9 → 69 ms warm per query (phrase and colour-variant text
+  encodes). The index is unchanged.
+
+### Tried and dropped
+
+- Thresholds on the score or on SigLIP's probability: 0/4 held-out rejected
+  (above).
+- SigLIP probabilities per phrase on close-ups: about 0 for nearly everything,
+  present or absent (ATM 0.00, woman 0.00). The web-photo calibration does
+  not transfer to small CCTV crops.
+- Phrase evidence over a "null caption" baseline: present and absent overlap
+  completely on calibration.
+
+### Tests
+
+`tests/test_not_found.py`:
+- The phrase splitter separates object from scene, keeps "waiting room" and
+  "parking lot", handles "pink or red", clothing colours and comma lists, and
+  drops vague words.
+- With a local index: **Q14 → NOT_FOUND** for the cyclist reason, while the
+  real cyclist (Q03) and the handbag (Q17) stay FOUND.
+
+All earlier tests still pass.
+
 ## Checkpoint 2: search for details
 
 **Change:** a finer grid of 640-px close-up views per frame, fused with the

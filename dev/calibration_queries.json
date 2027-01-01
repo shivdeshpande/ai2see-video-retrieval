@@ -1,0 +1,188 @@
+[
+ {
+  "id": "C01",
+  "text": "an ATM machine in a waiting room",
+  "video_id": "V1",
+  "present": true
+ },
+ {
+  "id": "C02",
+  "text": "an orange boom lift parked in a parking lot",
+  "video_id": "V2",
+  "present": true
+ },
+ {
+  "id": "C03",
+  "text": "a basketball hoop above a gym floor",
+  "video_id": "V3",
+  "present": true
+ },
+ {
+  "id": "C04",
+  "text": "a row of lockers along a school hallway",
+  "video_id": "V4",
+  "present": true
+ },
+ {
+  "id": "C05",
+  "text": "a red SUV parked in a parking lot",
+  "video_id": "V2",
+  "present": true
+ },
+ {
+  "id": "C06",
+  "text": "a woman in a blue shirt standing behind a folding table",
+  "video_id": "V4",
+  "present": true
+ },
+ {
+  "id": "C07",
+  "text": "rows of empty dark chairs set up on a gym floor",
+  "video_id": "V3",
+  "present": true
+ },
+ {
+  "id": "C08",
+  "text": "a man reading while seated in a waiting room",
+  "video_id": "V1",
+  "present": true
+ },
+ {
+  "id": "C09",
+  "text": "a white trailer building at the edge of a parking lot",
+  "video_id": "V2",
+  "present": true
+ },
+ {
+  "id": "C10",
+  "text": "a person with a backpack standing in a hallway",
+  "video_id": "V4",
+  "present": true
+ },
+ {
+  "id": "C11",
+  "text": "red bleachers at the side of a gym",
+  "video_id": "V3",
+  "present": true
+ },
+ {
+  "id": "C12",
+  "text": "a rolling suitcase next to a seated person",
+  "video_id": "V1",
+  "present": true
+ },
+ {
+  "id": "C13",
+  "text": "a black trash can next to an ATM",
+  "video_id": "V1",
+  "present": true
+ },
+ {
+  "id": "C14",
+  "text": "a magazine lying on a black bench",
+  "video_id": "V1",
+  "present": true
+ },
+ {
+  "id": "C15",
+  "text": "a person holding a drink bottle in a hallway",
+  "video_id": "V4",
+  "present": true
+ },
+ {
+  "id": "C16",
+  "text": "a dog running on the grass",
+  "video_id": null,
+  "present": false
+ },
+ {
+  "id": "C17",
+  "text": "a swimming pool",
+  "video_id": null,
+  "present": false
+ },
+ {
+  "id": "C18",
+  "text": "a person riding a skateboard",
+  "video_id": null,
+  "present": false
+ },
+ {
+  "id": "C19",
+  "text": "a decorated Christmas tree",
+  "video_id": null,
+  "present": false
+ },
+ {
+  "id": "C20",
+  "text": "a police car with flashing lights",
+  "video_id": null,
+  "present": false
+ },
+ {
+  "id": "C21",
+  "text": "a person holding an open umbrella",
+  "video_id": null,
+  "present": false
+ },
+ {
+  "id": "C22",
+  "text": "snow covering the ground",
+  "video_id": null,
+  "present": false
+ },
+ {
+  "id": "C23",
+  "text": "people playing basketball in the gym",
+  "video_id": null,
+  "present": false
+ },
+ {
+  "id": "C24",
+  "text": "a green bus driving through the parking lot",
+  "video_id": null,
+  "present": false
+ },
+ {
+  "id": "C25",
+  "text": "a blue fire hydrant on the grass",
+  "video_id": null,
+  "present": false
+ },
+ {
+  "id": "C26",
+  "text": "a yellow backpack on a black bench",
+  "video_id": null,
+  "present": false
+ },
+ {
+  "id": "C27",
+  "text": "a person in a red shirt behind the snack table",
+  "video_id": null,
+  "present": false
+ },
+ {
+  "id": "C28",
+  "text": "a cyclist riding through the waiting room",
+  "video_id": null,
+  "present": false
+ },
+ {
+  "id": "C29",
+  "text": "a pink bench in the gym",
+  "video_id": null,
+  "present": false
+ },
+ {
+  "id": "C30",
+  "text": "a person in a wheelchair in the waiting room",
+  "video_id": null,
+  "present": false
+ },
+ {
+  "id": "C31",
+  "text": "a motorcycle parked in the parking lot",
+  "video_id": null,
+  "present": false
+ }
+]

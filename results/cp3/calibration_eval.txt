@@ -1,0 +1,37 @@
+C01 present FOUND     correct video     an ATM machine in a waiting room                        
+C02 present FOUND     correct video     an orange boom lift parked in a parking lot             
+C03 present FOUND     correct video     a basketball hoop above a gym floor                     
+C04 present FOUND     correct video     a row of lockers along a school hallway                 
+C05 present FOUND     correct video     a red SUV parked in a parking lot                       
+C06 present FOUND     correct video     a woman in a blue shirt standing behind a folding table 
+C07 present FOUND     correct video     rows of empty dark chairs set up on a gym floor         
+C08 present FOUND     correct video     a man reading while seated in a waiting room            
+C09 present FOUND     correct video     a white trailer building at the edge of a parking lot   
+C10 present FOUND     correct video     a person with a backpack standing in a hallway          
+C11 present FOUND     correct video     red bleachers at the side of a gym                      
+C12 present FOUND     correct video     a rolling suitcase next to a seated person              
+C13 present FOUND     wrong video       a black trash can next to an ATM                        
+C14 present FOUND     correct video     a magazine lying on a black bench                       
+C15 present FOUND     correct video     a person holding a drink bottle in a hallway            
+C16 absent  FOUND     false match       a dog running on the grass                              
+C17 absent  FOUND     false match       a swimming pool                                         
+C18 absent  FOUND     false match       a person riding a skateboard                            
+C19 absent  FOUND     false match       a decorated Christmas tree                              
+C20 absent  FOUND     false match       a police car with flashing lights                       
+C21 absent  FOUND     false match       a person holding an open umbrella                       
+C22 absent  FOUND     false match       snow covering the ground                                
+C23 absent  FOUND     false match       people playing basketball in the gym                    
+C24 absent  NOT_FOUND correct rejection a green bus driving through the parking lot             'a green bus': 'white' fits better than 'green' by 0.059
+C25 absent  FOUND     false match       a blue fire hydrant on the grass                        
+C26 absent  FOUND     false match       a yellow backpack on a black bench                      
+C27 absent  FOUND     false match       a person in a red shirt behind the snack table          
+C28 absent  NOT_FOUND correct rejection a cyclist riding through the waiting room               'a cyclist' matches V2 better than V1 by 0.074
+C29 absent  FOUND     false match       a pink bench in the gym                                 
+C30 absent  FOUND     false match       a person in a wheelchair in the waiting room            
+C31 absent  FOUND     false match       a motorcycle parked in the parking lot                  
+
+correct video: 14
+wrong video: 1
+genuine lost: 0
+correct rejection: 2
+false match: 14

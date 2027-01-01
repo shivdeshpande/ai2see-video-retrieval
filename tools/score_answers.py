@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Score answers.json against the development hand labels (dev only).
+"""Score answers.json files against the development hand labels (dev only).
 
-  python tools/score_answers.py results/answers.json [more answers files ...]
+  python tools/score_answers.py results/cp2_baseline/answers.json results/answers.json
 
-Lenient = top-1 frame inside a labelled window of the right video.
-Strict  = inside the tighter 'strict' window when one is given.
+Every answer falls into one outcome:
+  present query  + FOUND in the labelled window  -> correct      (strict: tighter window)
+  present query  + FOUND elsewhere                -> wrong moment
+  present query  + NOT_FOUND                      -> genuine lost
+  absent query   + FOUND                          -> false match
+  absent query   + NOT_FOUND                      -> correct rejection
 """
 import json
 import sys
@@ -17,17 +21,20 @@ def inside(wins, t):
     return any(a <= t <= b for a, b in wins)
 
 
+def outcome(a, lb):
+    found = a.get("status") == "FOUND"
+    if lb.get("absent"):
+        return ("false match", False) if found else ("correct rejection", True)
+    if not found:
+        return ("genuine lost", False)
+    if a.get("video_id") != lb["video_id"] or not inside(lb["windows"], a["time_s"]):
+        return ("wrong moment", False)
+    strict = inside(lb.get("strict", lb["windows"]), a["time_s"])
+    return ("correct" if strict else "correct (lenient only)", True)
+
+
 def score(answers, labels):
-    rows = []
-    for a in answers:
-        lb = labels.get(a["id"])
-        if lb is None:
-            continue
-        ok_v = a.get("video_id") == lb["video_id"]
-        len_ok = ok_v and inside(lb["windows"], a["time_s"])
-        str_ok = ok_v and inside(lb.get("strict", lb["windows"]), a["time_s"])
-        rows.append((a["id"], a.get("video_id"), a.get("time_s"), a.get("score"), len_ok, str_ok))
-    return rows
+    return [(a["id"], a, *outcome(a, labels[a["id"]])) for a in answers if a["id"] in labels]
 
 
 def main():
@@ -35,9 +42,13 @@ def main():
     for f in sys.argv[1:]:
         rows = score(json.loads(Path(f).read_text()), labels)
         print(f"== {f}")
-        for r in rows:
-            print(f"  {r[0]}  {r[1]} @ {r[2]:>5}  s={r[3]:+.4f}  lenient={'Y' if r[4] else 'n'}  strict={'Y' if r[5] else 'n'}")
-        print(f"  lenient {sum(r[4] for r in rows)}/{len(rows)}   strict {sum(r[5] for r in rows)}/{len(rows)}")
+        for qid, a, name, ok in rows:
+            where = f"{a['video_id']} @ {a['time_s']:>5}" if a.get("status") == "FOUND" else "NOT_FOUND    "
+            print(f"  {qid}  {where}  {'Y' if ok else '✗'}  {name}")
+        counts = {}
+        for *_, name, ok in rows:
+            counts[name] = counts.get(name, 0) + 1
+        print(f"  right {sum(r[3] for r in rows)}/{len(rows)}   " + ", ".join(f"{k}: {v}" for k, v in sorted(counts.items())))
 
 
 if __name__ == "__main__":

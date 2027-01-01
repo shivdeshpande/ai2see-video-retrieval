@@ -61,6 +61,30 @@ chat transcripts are not included.
 | 15 | Shell mangled `$I:grid540` (a zsh modifier) | Error showed path `B16_allid540` | Quoted as `${I}`; not a code bug |
 | 16 | Higher-resolution model looked like the obvious fix | Indexed SigLIP B/16-384 and scored it | Worse (8/7) and slower; recorded as a negative result |
 
+## Checkpoint 3
+
+- **Instruction:** "Save the previous system's results before changing it,
+  then add a way to return NOT_FOUND, choose the rule on a calibration subset,
+  and evaluate it separately on queries it was not tuned on."
+- **Check:** before designing anything, the agent measured the obvious rules
+  on all queries. A score threshold and SigLIP's own probability both fail:
+  the absent "cyclist in the gym" (Q14) scores +0.131 / p 0.989, while the
+  genuine camouflage backpack (Q06) scores −0.006 / p 0.0001.
+- **Decision:** verify the *parts* of the query (noun-phrase agreement across
+  videos + a colour-swap check), with thresholds set mechanically as the
+  strictest values that keep every genuine calibration query FOUND.
+
+| # | What looked off | Check run | Decision |
+|---|---|---|---|
+| 17 | "Absent" was assumed from one frame | HSV scan of every frame for bright yellow: 0 pixels in V2, at most 2 in V4 | Q16 and Q18 confirmed absent with evidence, not a glance |
+| 18 | Q19 looked unsure | Zoomed crops at 1 s: sunglasses customer and seller reach across at ~51–55 s | Labelled genuine; the baseline answer (37.5 s) is a wrong moment |
+| 19 | Per-phrase SigLIP probabilities looked promising | Measured on calibration: ATM 0.00, woman 0.00, dog 0.01 | Dropped: absolute calibration does not transfer to CCTV crops |
+| 20 | Phrase splitter output | Printed phrases for all 51 queries | Fixed 4 bugs (lost "red top", lost "light blue", merged comma list, "a benches") |
+| 21 | Thresholds from short calibration queries | Applied them to the official set | Would have rejected 5 genuine answers; calibration set was not representative, so Q01–Q13 were added to it |
+| 22 | The `--explain` run wrote no answers | `results/answers.json` still had 13 entries | The output folder was missing and the command failed before saving; fixed |
+| 23 | Held-out 3/4 looked good | Ran the calibration set through the real pipeline | Only 2/16 absent rejected there; reported as a limitation, not hidden |
+| 24 | NOTES said "7 genuine answers lost" | Recomputed the counterfactual exactly | It is 5; text corrected |
+
 ## Infrastructure decisions
 
 - A remote A100 server was tried for speed. The Mac-to-server link was about

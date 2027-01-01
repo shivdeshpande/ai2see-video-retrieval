@@ -28,7 +28,9 @@ python main.py search --index index --queries queries.json --out answers.json
 never opens the videos. Videos are found by extension (`.mp4 .mov .mkv .avi .m4v .webm`)
 and the file stem is the `video_id`.
 
-Input: JSON array of `{"id", "text"}`. Output: one item per input, same order:
+Input: JSON array of `{"id", "text"}`. Output: one item per input, same order.
+Genuine matches are `FOUND`; requests with no matching evidence are
+`{"id": ..., "status": "NOT_FOUND"}` (see NOTES, checkpoint 3):
 
 ```json
 [{"id": "Q02", "status": "FOUND", "video_id": "V2", "time_s": 17.5, "score": 0.1123}]
@@ -43,7 +45,7 @@ values differ by model (SigLIP scores are lower than CLIP's for an equally good
 match).
 
 Optional flags: `index --model/--pretrained/--fps/--views/--device`,
-`search --prompts plain|ensemble --smooth N --local-weight W --no-temporal --report stats.json`. See
+`search --prompts plain|ensemble --smooth N --local-weight W --no-temporal --no-reject --reject-gap G --reject-colour C --explain why.json --report stats.json`. See
 `python main.py index -h`.
 
 ## What is in the repo
@@ -57,15 +59,19 @@ Optional flags: `index --model/--pretrained/--fps/--views/--device`,
 | `vidret/indexer.py` | builds the on-disk index + manifest with timings |
 | `vidret/query.py` | splits before/after clauses off a query |
 | `vidret/searcher.py` | scene/close-up score fusion, temporal constraint, answer selection |
+| `vidret/verify.py` | NOT_FOUND check: noun-phrase agreement + colour check |
+| `vidret/phrases.py`, `vidret/text.py` | noun-phrase splitter, query cleaning |
 | `tools/contact_sheet.py` | contact sheet of answers, or top-k per query |
 | `tools/storyboard.py` | timestamped storyboard used to hand-label dev data |
 | `tools/experiment.py`, `tools/analyze.py` | checkpoint-1 model / config comparison |
 | `tools/compare_views.py`, `tools/score_answers.py` | checkpoint-2 variant comparison, before/after sheet, scoring |
 | `tests/test_query.py` | parser and query-cleaning checks |
 | `tests/test_small_objects.py` | checkpoint-2 failure test (small objects must stay visible) |
+| `tests/test_not_found.py` | checkpoint-3 failure test (cyclist-in-gym false match) and phrase splitter |
 | `dev/q05_probe.py` | the Q05 diagnosis in NOTES §7 |
 | `dev/labels.json` | development-only hand labels (never read by `main.py`) |
-| `results/` | current answers and sheets; `cp1_baseline/` = frozen checkpoint 1 on all queries; `cp2/` = prediction, comparison, before/after |
+| `dev/calibration_queries.json`, `dev/thresholds.json` | checkpoint-3 calibration set and selected thresholds |
+| `results/` | current answers and sheets; `cp1_baseline/`, `cp2_baseline/` = frozen earlier checkpoints; `cp2/`, `cp3/` = per-checkpoint analysis |
 | `NOTES.md` | design choices, measurements, failure analysis |
 | `AGENT_LOG.md` | how the coding agent was directed and checked |
 | `CHANGELOG.md` | changes per checkpoint |
@@ -75,21 +81,27 @@ Optional flags: `index --model/--pretrained/--fps/--views/--device`,
 ```bash
 python tests/test_query.py
 python tests/test_small_objects.py   # last check uses ./index if present
+python tests/test_not_found.py       # end-to-end checks use ./index if present
 ```
 
 ## Reproduce the submitted results
 
 ```bash
 python main.py index  --videos videos --out index
-python main.py search --index index --queries queries.json --out results/answers.json --report results/search_stats.json
+python main.py search --index index --queries queries.json --out results/answers.json \
+    --report results/search_stats.json --explain results/cp3/explain.json
 python tools/contact_sheet.py --videos videos --queries queries.json \
     --answers results/answers.json --out results/contact_sheet.jpg
 python tools/contact_sheet.py --videos videos --queries queries.json \
     --index index --topk 3 --out results/topk_sheet.jpg
 ```
 
-Checkpoint-1 baseline on all 13 queries (`results/cp1_baseline/`): check out
-commit `c166c9d` in a separate worktree and run the same two commands there.
+Frozen baselines: `results/cp1_baseline/` = commit `c166c9d`, `results/cp2_baseline/` =
+commit `71617be`, each checked out in a separate worktree and run with the same two
+commands on all queries (or run `search --no-reject` on the current code, which
+reproduces checkpoint 2 exactly).
+
+Checkpoint-3 comparison: `python tools/score_answers.py results/cp2_baseline/answers.json results/answers.json`.
 Before/after comparison (`results/cp2/before_after_top3.jpg`):
 
 ```bash

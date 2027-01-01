@@ -1,0 +1,44 @@
+== results/cp2_baseline/answers.json
+  Q01  V1 @  16.0  Y  correct
+  Q02  V2 @  17.5  Y  correct
+  Q03  V2 @  35.5  Y  correct
+  Q04  V1 @   1.0  Y  correct
+  Q05  V2 @  56.5  Y  correct
+  Q06  V1 @  45.0  Y  correct
+  Q07  V2 @   8.5  Y  correct
+  Q08  V3 @  30.5  Y  correct
+  Q09  V4 @   3.5  Y  correct
+  Q10  V3 @  52.0  ✗  wrong moment
+  Q11  V2 @  58.5  ✗  wrong moment
+  Q12  V3 @  46.5  Y  correct
+  Q13  V4 @   9.5  Y  correct
+  Q14  V3 @  48.5  ✗  false match
+  Q15  V1 @  47.0  Y  correct
+  Q16  V2 @  20.0  ✗  false match
+  Q17  V1 @   6.0  Y  correct
+  Q18  V4 @  44.5  ✗  false match
+  Q19  V4 @  37.5  ✗  wrong moment
+  Q20  V1 @   0.0  ✗  false match
+  right 13/20   correct: 13, false match: 4, wrong moment: 3
+== results/answers.json
+  Q01  V1 @  16.0  Y  correct
+  Q02  V2 @  17.5  Y  correct
+  Q03  V2 @  35.5  Y  correct
+  Q04  V1 @   1.0  Y  correct
+  Q05  V2 @  56.5  Y  correct
+  Q06  V1 @  45.0  Y  correct
+  Q07  V2 @   8.5  Y  correct
+  Q08  V3 @  30.5  Y  correct
+  Q09  V4 @   3.5  Y  correct
+  Q10  V3 @  52.0  ✗  wrong moment
+  Q11  V2 @  58.5  ✗  wrong moment
+  Q12  V3 @  46.5  Y  correct
+  Q13  V4 @   9.5  Y  correct
+  Q14  NOT_FOUND      Y  correct rejection
+  Q15  V1 @  47.0  Y  correct
+  Q16  V2 @  20.0  ✗  false match
+  Q17  V1 @   6.0  Y  correct
+  Q18  NOT_FOUND      Y  correct rejection
+  Q19  V4 @  37.5  ✗  wrong moment
+  Q20  NOT_FOUND      Y  correct rejection
+  right 16/20   correct: 13, correct rejection: 3, false match: 1, wrong moment: 3

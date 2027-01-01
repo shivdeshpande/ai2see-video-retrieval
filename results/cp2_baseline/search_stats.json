@@ -1,0 +1,14 @@
+{
+  "model_load_s": 6.01,
+  "first_query_s": 0.4735,
+  "warm_query_ms_mean": 9.15,
+  "warm_query_ms_max": 37.1,
+  "device": "mps",
+  "prompts": [
+    "{}"
+  ],
+  "smooth": 0,
+  "temporal": true,
+  "local_weight": 0.5,
+  "queries": 20
+}

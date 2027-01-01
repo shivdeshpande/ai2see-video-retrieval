@@ -21,6 +21,10 @@ DEFAULT_VIEWS = "pad+tiles+grid640"
 DEFAULT_PROMPTS = "plain"
 DEFAULT_SMOOTH = 0
 DEFAULT_LOCAL_WEIGHT = 0.5
+# NOT_FOUND thresholds (checkpoint 3): strictest values that keep every genuine
+# calibration query FOUND, plus a margin. See NOTES / dev/thresholds.json.
+DEFAULT_REJECT_GAP = 0.06
+DEFAULT_REJECT_COLOUR = -0.049
 
 
 def cmd_index(a):
@@ -34,8 +38,16 @@ def cmd_search(a):
     from vidret.searcher import Searcher
     queries = json.loads(Path(a.queries).read_text())
     s = Searcher(Path(a.index), a.device, a.prompts, a.smooth,
-                 temporal=not a.no_temporal, local_weight=a.local_weight)
+                 temporal=not a.no_temporal, local_weight=a.local_weight,
+                 reject=not a.no_reject,
+                 reject_params={"gap_max": a.reject_gap, "colour_min": a.reject_colour})
     answers, stats = s.search(queries)
+    if a.explain:
+        Path(a.explain).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.explain).write_text(json.dumps(
+            {qid: {"found": v.found, "reasons": v.reasons, "phrases": v.phrases,
+                   "gaps": v.gaps, "colour_margins": v.colour_margins}
+             for qid, v in s.verdicts.items()}, indent=2))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(answers, indent=2))
     print(json.dumps(stats, indent=2), file=sys.stderr)
@@ -71,6 +83,13 @@ def main(argv=None):
     ps.add_argument("--local-weight", type=float, default=DEFAULT_LOCAL_WEIGHT,
                     help="weight of close-up grid evidence on top of the scene score "
                          "(0 = ignore grid views, 1 = plain max over all views)")
+    ps.add_argument("--no-reject", action="store_true",
+                    help="always answer FOUND (checkpoint-2 behaviour)")
+    ps.add_argument("--reject-gap", type=float, default=DEFAULT_REJECT_GAP,
+                    help="NOT_FOUND if a query phrase fits another video better by more than this")
+    ps.add_argument("--reject-colour", type=float, default=DEFAULT_REJECT_COLOUR,
+                    help="NOT_FOUND if a stated colour loses to another colour by more than -this")
+    ps.add_argument("--explain", help="optional path: per-query NOT_FOUND evidence as JSON")
     ps.add_argument("--device", default="auto")
     ps.add_argument("--report", help="optional path for latency stats JSON")
     ps.set_defaults(func=cmd_search)

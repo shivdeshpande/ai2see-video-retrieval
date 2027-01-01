@@ -1,0 +1,10 @@
+Same selection rule as the final check: strictest threshold keeping every genuine calibration query FOUND.
+
+score threshold -0.00578  calibration      : absent rejected 1/16 ['C19']  genuine lost 0/28
+score threshold -0.00578  held-out Q14-Q20 : absent rejected 0/4 []  genuine lost 0/3
+
+p     threshold 0.00014  calibration      : absent rejected 1/16 ['C19']  genuine lost 0/28
+p     threshold 0.00014  held-out Q14-Q20 : absent rejected 0/4 []  genuine lost 0/3
+
+Why: the weakest genuine calibration answer (Q06, camouflage backpack) scores lower than almost every absent query:
+  Q06 score -0.0058, p 0.00014   vs  Q14 (absent) score +0.1311, p 0.9890
